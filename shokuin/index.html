@@ -8,13 +8,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
 <title>職員メニュー｜学習塾TRAIN</title>
 <link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
-<link rel="stylesheet" href="style.css?v=26aa9b3d">
+<link rel="stylesheet" href="style.css?v=9ff9a32d">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 </head>
 <body>
 <main>
-  <!-- 職員だけが開ける画面。?p=daikou（代講・遅刻の連絡）・kyou（今日の欠席）・jikanwari（講師の時間割）・manual（講師マニュアル）・jugyou（今週と来週の授業）・mendan（面談の受付。面談の受付の担当だけ）で出すものを替える。
+  <!-- 職員だけが開ける画面。?p=daikou（代講・遅刻の連絡）・kyou（今日の欠席）・jikanwari（講師の時間割）・manual（講師マニュアル）・jugyou（今週と来週の授業）・mendan（面談の受付。面談の受付の担当だけ）・kinmu（勤務のまとめ・給与明細。氏名を結んだ人だけ）で出すものを替える。
        中身はどれも、受け口が職員の LINE だと確かめてから返す（この HTML・JS には名前も資料も入っていない） -->
   <h1><span id="title">職員メニュー</span><small id="label" hidden></small></h1>
   <div id="msg" class="msg wait" role="status"><span class="spin"></span>読み込んでいます…</div>
@@ -85,6 +85,19 @@
     <div class="note" id="mendanNote"></div>
   </section>
 
+  <!-- 勤務のまとめ・給与明細（12/8 版64。?p=kinmu）。本人の分だけを受け口が返す。この画面は端末に何も覚えない -->
+  <section id="kinmuBox" hidden>
+    <div id="kmMode" class="opts" role="group" aria-label="見るもの"></div>
+    <div class="note asof" id="kmAsof"></div>
+    <div id="kmTsukiBox" class="f">
+      <label class="lb" for="kmTsuki" id="kmTsukiLb">月</label>
+      <select id="kmTsuki"></select>
+    </div>
+    <div id="kmBody"></div>
+    <button class="sub-btn plain" id="kmreload" type="button">読み直す</button>
+    <div class="note" id="kmNote"></div>
+  </section>
+
   <section id="shiryouBox" hidden>
     <div class="pager">
       <button class="sub-btn plain" id="prev" type="button">前のページ</button>
@@ -103,6 +116,6 @@
 <script src="../hakaru.js?v=e820f980"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が中身から作って付ける。ここには手で書かない（index.html だけ新しく app.js が古い写しのまま残ると、無い欄を探して送れなくなる。12/1） -->
-<script src="app.js?v=352ab46b"></script>
+<script src="app.js?v=adfe01ec"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   }
   var DEMO = Q.has('demo'), DEMO_KIND = Q.get('demo') || '';
   var VIEWS = { daikou: '代講・遅刻・早退の連絡', kyou: '今日の欠席・遅刻・早退', jikanwari: '講師の時間割', manual: '講師マニュアル',
-                jugyou: '今週と来週の授業', mendan: '面談の受付' };
+                jugyou: '今週と来週の授業', mendan: '面談の受付', kinmu: '勤務のまとめ・給与明細' };
   var P = VIEWS[param('p')] ? param('p') : 'daikou';
   var $ = function (id) { return document.getElementById(id); };
   var H0 = window.TRAIN_HAKARU || {}, H = {};
@@ -195,6 +195,32 @@
               dd(10, [it('', '', '', '中３見本　英', 'hairu', '見本C', '時間割に無い授業（時刻は代講表で）'), it('20:40', '22:00', '2F左', '高2 数学', 'tantou', '', '12/3（木）から振替')]),
               dd(12, [], '冬期講習 1期1（講習の期間です。通常の時間割ではありません）')] });
         }
+        if (action === 'skinmu' || action === 'skyuyo') {
+          // 勤務のまとめ・給与明細の見本（?demo=nashi＝記録なし・?demo=musubi＝氏名を結んでいない・?demo=furui＝写しが古い・?demo=gekkyuu＝月給の人）。数字は作りもの
+          var t0 = new Date(), ymOf = function (k) { var x = new Date(t0.getFullYear(), t0.getMonth() - k, 1); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2); };
+          var base = { ok: true, staff: true, me: { name: '見本 太郎' }, noname: DEMO_KIND === 'musubi', asof: DEMO_KIND === 'musubi' ? '' : '12/8 07:00', furui: DEMO_KIND === 'furui' };
+          var kara = nashi || DEMO_KIND === 'musubi';
+          if (action === 'skinmu') {
+            var mk = function (k, n) { return { ym: ymOf(k), jotai: k ? 'kakutei' : 'kinyuu', days: n, f1: 80 * n, f2: k === 1 ? 60 : 0, f3: 160 * n, jimu: 45 * n, gai: k ? 20 : 0, yukyu: k === 1 ? 1 : 0, tsukin: n }; };
+            var ms = kara || DEMO_KIND === 'gekkyuu' ? [] : [mk(0, 3), mk(1, 9), mk(2, 8), mk(3, 10)];
+            var pk = (ms.filter(function (x) { return x.ym === d.ym; })[0] || ms[0] || {}).ym || '';
+            var nn = (ms.filter(function (x) { return x.ym === pk; })[0] || {}).days || 0, rs = [];
+            for (var i2 = 0; i2 < nn; i2++) rs.push({ d: 1 + i2 * 2, 'in': '16:50', out: i2 === 1 && pk === ymOf(0) ? '' : '21:40', kyukei: 0, f1: 80, f2: 0, f3: 160,
+              naiyou: '中２数学・見本 数', gai: 0, jimu: 45, jnaiyou: i2 % 2 ? '' : '授業準備・採点', yukyu: 0, tsukin: 1 });
+            return ok(Object.assign(base, { months: ms, pick: pk, rows: rs, yukyu: kara ? null : DEMO_KIND === 'gekkyuu' ? 0 : 3 }));
+          }
+          var gk = DEMO_KIND === 'gekkyuu';
+          var one = function (k) {
+            var sh = gk ? [['給料・報酬', 250000], ['調整', 0], ['通勤費', 4200]]
+              : [['時間給（1人）', 21334], ['時間給（2人）', 0], ['時間給（3人以上）', 60000 + k * 1000], ['時間給（事務）', 8775], ['時間給（時間外）', 542], ['賃金の調整', 0], ['有給取得時の給与', k === 1 ? 9000 : 0], ['通勤費', 3600]];
+            var ko = [['健康保険', gk ? 12974 : 0], ['子ども・子育て支援金', gk ? 299 : 0], ['厚生年金', gk ? 23790 : 0], ['雇用保険', 0], ['社会保険の調整', 0], ['所得税', gk ? 5200 : 2910], ['住民税', gk ? 9800 : 0], ['税金の調整', 0]];
+            var a = sh.reduce(function (s2, x) { return s2 + x[1]; }, 0), b = ko.reduce(function (s2, x) { return s2 + x[1]; }, 0), nc = k === 0 ? 3200 : 0;
+            return { ym: ymOf(k), payday: ymOf(k) + '-07', kind: gk ? 'gekkyuu' : 'jikyuu', pay: a - b + nc,
+                     m: { kintai: gk ? [] : [['労働日数', 9], ['総労働時間', 43.5], ['有給取得日数', k === 1 ? 1 : 0]], shikyu: sh, koujo: ko, chousei: [['年末調整', nc], ['その他の調整', 0]],
+                          sou: { shikyu: a, koujo: b, sashihiki: a - b + nc } } };
+          };
+          return ok(Object.assign(base, { list: kara ? [] : [one(0), one(1), one(2)] }));
+        }
         if (action === 'mload' || action === 'mkimeru') {
           // 面談の受付の見本（?demo=tantougai＝担当でない職員）。押した結果は、この画面を開いているあいだだけ覚える
           if (DEMO_KIND === 'tantougai') return ok({ ok: false, staff: true, yaku: false, error: 'この画面は、面談の受付の担当の方だけが開けます。' });
@@ -237,7 +263,7 @@
     }
     if (res.staff === false) {
       wasureru(); S.data = null; S.cache = {};
-      ['daikouCard', 'kyouBox', 'shiryouBox', 'jugyouBox', 'mendanBox'].forEach(function (id) { $(id).hidden = true; });
+      ['daikouCard', 'kyouBox', 'shiryouBox', 'jugyouBox', 'mendanBox', 'kinmuBox'].forEach(function (id) { $(id).hidden = true; });
       say('ng', 'この画面は職員の方だけが開けます', '学習塾TRAIN の講師・職員の方でこの画面が出たときは、塾にお知らせください。');
       return;
     }
@@ -719,6 +745,181 @@
     });
   }
 
+  // ================= 勤務のまとめ・給与明細（12/8 版64） =================
+  // 本人の分だけ（受け口が、タブ「職員」の氏名と写しの氏名が同じ行だけ返す）。勤務は記入中の月も出る・給与は確定した月だけ。
+  // 守り: この画面は端末に何も覚えない（localStorage・IndexedDB に書かない）。受け取ったものは KM の中だけで、画面を閉じると消える
+  var KM = { mode: 'kinmu', kinmu: null, kyuyo: null, ym: '', pym: '', busy: false };
+  var KM_MODES = [{ text: '勤務のまとめ', mode: 'kinmu' }, { text: '給与明細', mode: 'kyuyo' }];
+  var KM_JOTAI = { kakutei: ['ok', '確定'], kinyuu: ['warn', '記入中'], mihon: ['', '見本'] };
+  function ymLabel(ym) { var p = String(ym).split('-'); return p[0] + '年' + (+p[1]) + '月'; }
+  function fun(n) {   // 分 → 「3時間20分」
+    n = Math.round(+n || 0);
+    var h = Math.floor(Math.abs(n) / 60), m = Math.abs(n) % 60;
+    return (n < 0 ? '−' : '') + (h ? h + '時間' : '') + (m || !h ? m + '分' : '');
+  }
+  function kazu(n) { n = +n || 0; return String(Math.round(n * 100) / 100); }
+  function yen(n) {
+    n = Math.round(+n || 0);
+    return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円';
+  }
+  function kv(box, k, v, cls) {
+    var r = el('div', { 'class': 'kv' + (cls ? ' ' + cls : '') });
+    r.appendChild(el('span', null, k));
+    r.appendChild(el('span', { 'class': 'v' }, v));
+    box.appendChild(r);
+  }
+  function kmCard(title, badge) {
+    var c = el('section', { 'class': 'card' }), h = el('h2', null, title);
+    if (badge) h.appendChild(el('span', { 'class': 'bd ' + badge[0] }, badge[1]));
+    c.appendChild(h);
+    return c;
+  }
+  function kmNone(text) {
+    var c = el('section', { 'class': 'card' });
+    c.appendChild(el('div', { 'class': 'none' }, text));
+    return c;
+  }
+  function kmAsof(res, what) {
+    var a = $('kmAsof');
+    a.className = 'note asof' + (res.asof && res.furui ? ' warn' : '');
+    a.textContent = !res.asof ? '' : res.furui ? res.asof + ' 時点の古い写しです。そのあとに書いた分は入っていません。' : res.asof + ' 時点の' + what + 'の写しです。';
+  }
+  function kmTsuki(list, now, lab) {
+    var sel = $('kmTsuki');
+    sel.textContent = '';
+    list.forEach(function (x) {
+      var o = el('option', { value: x.ym }, lab(x));
+      if (x.ym === now) o.selected = true;
+      sel.appendChild(o);
+    });
+    $('kmTsukiBox').hidden = !list.length;
+  }
+  function drawKinmu() {
+    var res = KM.kinmu, box = $('kmBody');
+    box.textContent = '';
+    kmAsof(res, '勤務表');
+    $('kmTsukiLb').textContent = '勤務した月';
+    kmTsuki(res.months, res.pick, function (x) { return ymLabel(x.ym) + '（' + (KM_JOTAI[x.jotai] || KM_JOTAI.kinyuu)[1] + '）'; });
+    if (res.noname) { box.appendChild(kmNone('この LINE は、まだ勤務表と結ばれていません。塾にお知らせください。')); return; }
+    var m = res.months.filter(function (x) { return x.ym === res.pick; })[0];
+    if (!m) { box.appendChild(kmNone(res.me.name + ' さんの勤務表の記録は、まだありません。月給の方は「給与明細」をご覧ください。')); return; }
+    var c = kmCard(ymLabel(m.ym) + 'の合計', KM_JOTAI[m.jotai] || KM_JOTAI.kinyuu);
+    var b = el('div', { 'class': 'bigrow' });
+    var d1 = el('div', { 'class': 'big' }, kazu(m.days)); d1.appendChild(el('small', null, '日 出勤'));
+    var total = m.f1 + m.f2 + m.f3 + m.jimu + m.gai;
+    var d2 = el('div', { 'class': 'big' }, fun(total)); d2.appendChild(el('small', null, '合計'));
+    b.appendChild(d1); b.appendChild(d2);
+    c.appendChild(b);
+    kv(c, '授業（1人）', fun(m.f1)); kv(c, '授業（2人）', fun(m.f2)); kv(c, '授業（3人以上）', fun(m.f3));
+    kv(c, '事務', fun(m.jimu)); kv(c, '時間外', fun(m.gai));
+    kv(c, '有給を使った日', kazu(m.yukyu) + '日');
+    if (m.tsukin) kv(c, '通勤', kazu(m.tsukin) + '回');
+    if (res.yukyu != null) kv(c, '有給の残り（今日使える分）', kazu(res.yukyu) + '日');
+    box.appendChild(c);
+    var c2 = kmCard('日ごと');
+    c2.className = 'card day';
+    if (!res.rows.length) c2.appendChild(el('div', { 'class': 'none' }, 'この月の日ごとの記録はありません。'));
+    res.rows.forEach(function (x) {
+      var p = m.ym.split('-'), ds = m.ym + '-' + ('0' + x.d).slice(-2);
+      var it = el('div', { 'class': 'item' });
+      var nm = el('div', { 'class': 'nm' }, (+p[1]) + '/' + x.d + '（' + youbi(ds) + '）');
+      if (x['in'] || x.out) nm.appendChild(el('span', null, (x['in'] || '？') + '〜' + (x.out || '？')));
+      it.appendChild(nm);
+      var parts = [];
+      if (x.f1) parts.push('授業1人 ' + kazu(x.f1) + '分');
+      if (x.f2) parts.push('授業2人 ' + kazu(x.f2) + '分');
+      if (x.f3) parts.push('授業3人以上 ' + kazu(x.f3) + '分');
+      if (x.jimu) parts.push('事務 ' + kazu(x.jimu) + '分');
+      if (x.gai) parts.push('時間外 ' + kazu(x.gai) + '分');
+      if (x.kyukei) parts.push('休憩 ' + kazu(x.kyukei) + '分');
+      if (x.yukyu) parts.push('有給 ' + kazu(x.yukyu) + '日');
+      if (parts.length) it.appendChild(el('div', { 'class': 'ln' }, parts.join('・')));
+      var memo = [x.naiyou, x.jnaiyou].filter(Boolean).join('／');
+      if (memo) it.appendChild(el('div', { 'class': 'ln sub' }, memo));
+      if ((x['in'] && !x.out) || (!x['in'] && x.out)) {
+        var w = el('div', { 'class': 'ln' });
+        w.appendChild(el('span', { 'class': 'bd warn' }, '記入もれ'));
+        w.appendChild(document.createTextNode(x['in'] ? '退勤の時刻がありません' : '出勤の時刻がありません'));
+        it.appendChild(w);
+      }
+      c2.appendChild(it);
+    });
+    box.appendChild(c2);
+  }
+  function drawKyuyo() {
+    var res = KM.kyuyo, box = $('kmBody');
+    box.textContent = '';
+    kmAsof(res, '給与台帳');
+    $('kmTsukiLb').textContent = '支給された月';
+    var now = res.list.some(function (x) { return x.ym === KM.pym; }) ? KM.pym : (res.list[0] || {}).ym || '';
+    KM.pym = now;
+    kmTsuki(res.list, now, function (x) { return ymLabel(x.ym) + '支給'; });
+    if (res.noname) { box.appendChild(kmNone('この LINE は、まだ勤務表と結ばれていません。塾にお知らせください。')); return; }
+    var p = res.list.filter(function (x) { return x.ym === now; })[0];
+    if (!p) { box.appendChild(kmNone('確定した給与明細は、まだありません。月ごとの確認が済むと、ここに出ます。')); return; }
+    var m = p.m, c = kmCard(ymLabel(p.ym) + '支給', ['ok', '確定']);
+    var b = el('div', { 'class': 'bigrow' });
+    b.appendChild(el('span', { 'class': 'lb' }, '差引支給額'));
+    b.appendChild(el('div', { 'class': 'big' }, yen(p.pay)));
+    c.appendChild(b);
+    if (p.payday) kv(c, '支給日', label(p.payday));
+    kv(c, '総支給額', yen(m.sou.shikyu)); kv(c, '総控除額', yen(m.sou.koujo));
+    m.chousei.forEach(function (x) { if (x[1]) kv(c, x[0], yen(x[1])); });
+    box.appendChild(c);
+    var lines = function (title, list, sumK, sumV) {
+      var cc = kmCard(title);
+      list.forEach(function (x) { if (x[1]) kv(cc, x[0], yen(x[1])); });
+      kv(cc, sumK, yen(sumV), 'sum');
+      box.appendChild(cc);
+    };
+    lines('支給', m.shikyu, '総支給額', m.sou.shikyu);
+    lines('控除', m.koujo, '総控除額', m.sou.koujo);
+    if (m.kintai.length) {
+      var ck = kmCard('勤怠');
+      m.kintai.forEach(function (x) { kv(ck, x[0], kazu(x[1]) + (x[0].indexOf('時間') >= 0 ? '時間' : '日')); });
+      box.appendChild(ck);
+    }
+  }
+  function drawKm() {
+    var mb = $('kmMode');
+    mb.textContent = '';
+    KM_MODES.forEach(function (v) {
+      var bt = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(KM.mode === v.mode) }, v.text);
+      bt.onclick = function () { if (KM.busy || KM.mode === v.mode) return; KM.mode = v.mode; loadKm(); };
+      mb.appendChild(bt);
+    });
+    $('title').textContent = VIEWS.kinmu;
+    if (KM.mode === 'kinmu' && KM.kinmu) drawKinmu();
+    if (KM.mode === 'kyuyo' && KM.kyuyo) drawKyuyo();
+    $('kmNote').textContent = KM.mode === 'kinmu'
+      ? '勤務表の写しです（毎朝作り直します）。「記入中」の月は、これから変わります。直すときは勤務表に書いてください。この画面からは直せません。'
+      : '月ごとの確認が済んだ月だけ出ます。賞与は入っていません。この画面の内容は、スマホに残しません。';
+    $('kinmuBox').hidden = false;
+  }
+  function loadKm(force) {
+    var kinmu = KM.mode === 'kinmu';
+    if (!force && (kinmu ? KM.kinmu && KM.kinmu.pick === (KM.ym || KM.kinmu.pick) : KM.kyuyo)) { say('', '', ''); drawKm(); return Promise.resolve(); }
+    KM.busy = true; $('kmreload').disabled = true; $('kmTsuki').disabled = true;
+    say('wait', '読み込んでいます…');
+    return api(kinmu ? 'skinmu' : 'skyuyo', kinmu && KM.ym ? { ym: KM.ym } : {}).then(function (res) {
+      H.mark('受け口' + naka()); H.show();
+      KM.busy = false; $('kmreload').disabled = false; $('kmTsuki').disabled = false;
+      if (!res.ok) { if (res.staff === false) { KM.kinmu = KM.kyuyo = null; $('kinmuBox').hidden = true; } return fail(res, '読み込めませんでした'); }
+      if (kinmu ? !res.months : !res.list) return fail({ error: 'この画面はまだ準備中です。' }, '読み込めませんでした');   // 受け口が前の版のまま
+      if (kinmu) { KM.kinmu = res; KM.ym = res.pick; } else KM.kyuyo = res;
+      say('', '', '');
+      drawKm();
+    }, function (e) { KM.busy = false; $('kmreload').disabled = false; $('kmTsuki').disabled = false; throw e; });
+  }
+  function startKinmu() {
+    $('kmTsuki').onchange = function () {
+      if (KM.mode === 'kinmu') { KM.ym = this.value; loadKm(true).catch(function () { fail({}, '読み込めませんでした'); }); }
+      else { KM.pym = this.value; drawKm(); }
+    };
+    $('kmreload').onclick = function () { if (!KM.busy) loadKm(true).catch(function () { fail({}, '読み込めませんでした'); }); };
+    return loadKm(true);
+  }
+
   // ================= 資料（ページの画像） =================
   // 1ページ読む。端末に前回の分があれば onMae に渡してから（すぐ出せる）、受け口には「この印の画像は持っている」と伝える（have）。
   // 受け口の返事が same なら手元の画像を使う（画像のやりとりなし）。印が違えば新しい画像が返るので、覚え直す
@@ -929,7 +1130,7 @@
   }
   kyouFurui();   // 版43: 前の日の今日の欠席と、古い資料の画像を消す（どの画面を開いたときも）
   pageFurui();
-  var start = { daikou: startDaikou, kyou: startKyou, jikanwari: startShiryou, manual: startShiryou, jugyou: startJugyou, mendan: startMendan }[P];
+  var start = { daikou: startDaikou, kyou: startKyou, jikanwari: startShiryou, manual: startShiryou, jugyou: startJugyou, mendan: startMendan, kinmu: startKinmu }[P];
   if (!DEMO && (!LIFF || !C.API_URL)) { say('ng', '準備中です', 'この画面はまだ設定が済んでいません。'); return; }
   H.mark('この画面');
   var oops = function () { fail({}, '読み込めませんでした'); };

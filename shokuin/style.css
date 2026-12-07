@@ -59,3 +59,20 @@ input[type=date],input[type=time]{width:100%}
 #mreload{width:100%}
 /* 版62: 名前の確かめの印（今日の欠席） */
 .item .ln.ns{color:var(--warn-ink);font-weight:700}
+
+/* 勤務のまとめ・給与明細（版64）: 上の切り替えは代講の画面と同じ形・数字は右にそろえる */
+#kmMode{margin-bottom:12px}
+#kmMode .opt{flex:1;font-size:16px;line-height:24px;font-weight:700;text-align:center}
+#kmTsuki{width:100%}
+#kmreload{width:100%}
+.big{font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.big small{font-size:12px;line-height:18px;font-weight:700;color:var(--sub);margin-left:4px}
+.bigrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.bigrow .lb{margin:0}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.kv .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.kv.sum{font-weight:700}
+.kv.sum .v{font-size:16px;line-height:24px}
+.card h2 .bd{margin:0 0 0 8px;vertical-align:2px}
+.bd.ok{background:var(--ok-soft);color:var(--ok-ink)}
+#kinmuBox .day h2+.item{border-top:0;padding-top:0}
