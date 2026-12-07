@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>面談予約｜学習塾TRAIN</title>
+<link rel="stylesheet" href="style.css?v=6a869c32">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1>面談予約<small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status"><span class="spin" aria-hidden="true"></span>読み込んでいます…</div>
+
+  <section class="card" id="mineCard" hidden>
+    <h2>いまの予約</h2>
+    <div id="mine"></div>
+  </section>
+
+  <section class="card" id="formCard" hidden>
+    <h2>予約をリクエストする</h2>
+    <div class="f">
+      <label class="lb" for="student">生徒の名前</label>
+      <div class="opts gap" id="students" hidden></div>
+      <input type="text" id="student" maxlength="40" autocomplete="off">
+      <div class="note" id="studentNote"></div>
+    </div>
+    <div class="f">
+      <span class="lb">面談の種類</span>
+      <div class="opts" id="courses"></div>
+      <div class="note warn" id="coursesNote" role="status"></div>
+    </div>
+    <div id="shinkiBox" class="shinki" hidden>
+      <div class="f">
+        <label class="lb" for="kana">生徒の名前（ふりがな）</label>
+        <input type="text" id="kana" maxlength="40" autocomplete="off">
+      </div>
+      <div class="f">
+        <span class="lb">学年</span>
+        <div class="opts" id="gakunen"></div>
+        <input type="text" id="gakunenText" maxlength="20" autocomplete="off" placeholder="学年をお書きください" aria-label="学年（その他）" hidden>
+      </div>
+      <div class="f">
+        <label class="lb" for="gakkouText" id="gakkouLb">在学校名</label>
+        <div class="opts gap" id="gakkou" hidden></div>
+        <input type="text" id="gakkouText" maxlength="40" autocomplete="off" hidden>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lb">日にち</span>
+      <div class="opts" id="dates"></div>
+      <div class="note" id="datesNote"></div>
+    </div>
+    <div class="f" id="timesBox" hidden>
+      <span class="lb">時刻</span>
+      <div class="opts" id="times"></div>
+    </div>
+    <div class="f">
+      <label class="lb" for="note">伺いたいこと（空欄でもかまいません）</label>
+      <textarea id="note" maxlength="500"></textarea>
+    </div>
+    <div class="f">
+      <button class="go" id="go" disabled>日にちと時刻を選んでください</button>
+      <div class="note">送ったあと、塾で日時を確かめてから「確定」のご連絡をします。</div>
+    </div>
+    <div class="f" id="raceBox" hidden>
+      <button class="sub-btn" id="race">試験：同じ枠に同時に2回送る</button>
+    </div>
+  </section>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="app.js?v=a803198d"></script>
+</body>
+</html>

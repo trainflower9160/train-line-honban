@@ -1,0 +1,23 @@
+/* 入退室の記録だけの足し分（色・文字の段は ../mendan/style.css のまま。様子は色だけでなく言葉で出す） */
+.who{font-size:16px;line-height:24px;font-weight:700;margin:24px 0 8px}
+.who:first-child{margin-top:0}
+.anp{margin:0}
+.subj{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.subj h2{margin:0}
+.st.sub{background:var(--chip);color:var(--sub)}
+/* 今日: いまの様子（大きく）→ タッチの時刻 */
+.ima{font-size:22px;line-height:30px;font-weight:700;margin:0}
+.ima.mada{font-size:16px;line-height:24px;font-weight:400;color:var(--sub)}
+.tl{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.tl .k{font-size:14px;line-height:22px;color:var(--sub)}
+.tl .t{font-size:16px;line-height:22px;font-weight:700;font-variant-numeric:tabular-nums}
+/* これまでの記録: 月の見出し → 日ごとに「12/4（金） 入 19:11 → 出 22:10」 */
+.tsuki{font-size:12px;line-height:18px;font-weight:700;color:var(--sub);margin:12px 0 4px}
+.tsuki:first-of-type{margin-top:0}
+.hi{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.hi .d{flex:0 0 88px;font-size:14px;line-height:22px}
+.hi .v{flex:1;font-size:14px;line-height:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hi .v b{font-weight:700}
+.hi .v .nashi{color:var(--sub)}
+.kara{margin:0;color:var(--sub)}
+.foot{margin:0 0 16px}

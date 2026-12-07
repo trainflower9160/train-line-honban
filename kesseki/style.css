@@ -1,0 +1,12 @@
+/* 欠席フォームだけの足し分（色・文字の段は ../mendan/style.css のまま） */
+input[type=date],input[type=time]{width:100%;font:inherit;font-size:16px;line-height:24px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-variant-numeric:tabular-nums;color-scheme:light dark}
+.opts.gap{margin-bottom:8px}
+.lb.top{margin-top:12px}
+/* 日ごとのカード（1日＝1枚）と「日にちを足す」。職員の画面の代講のお願いと同じ形 */
+#addBox{margin-bottom:16px}
+.dayblk .f:last-child{margin-bottom:0}
+.dayhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.dayhd .lb{margin-bottom:0}
+#addDay{width:100%}
+.sub-btn.plain{color:var(--accent-ink);min-height:44px}
+.sub-btn[disabled]{color:var(--sub);background:var(--chip);cursor:default}

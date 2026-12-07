@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>連絡事項｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=e554d500">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1>連絡事項<small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status"><span class="spin" aria-hidden="true"></span>読み込んでいます…</div>
+
+  <!-- 緊急（行があるときだけ・いちばん上） -->
+  <section class="card kinkyu" id="secKinkyu" hidden>
+    <h2>緊急のお知らせ</h2>
+    <ul class="ns" id="listKinkyu"></ul>
+  </section>
+
+  <div id="body" hidden>
+    <section class="card" id="secYotei">
+      <h2>自習室・休校の予定</h2>
+      <ul class="ys" id="listYotei"></ul>
+      <p class="nashi" id="nashiYotei" hidden>いまお知らせしている予定はありません。</p>
+    </section>
+
+    <section class="card" id="secOshirase">
+      <h2>お知らせ</h2>
+      <ul class="ns" id="listOshirase"></ul>
+      <p class="nashi" id="nashiOshirase" hidden>いまお知らせはありません。</p>
+    </section>
+
+    <section class="card" id="secWasure">
+      <h2>忘れ物</h2>
+      <ul class="ns" id="listWasure"></ul>
+      <p class="nashi" id="nashiWasure" hidden>いまお預かりしている忘れ物はありません。</p>
+    </section>
+  </div>
+
+  <p class="note asof" id="asof" role="status" hidden></p>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="app.js?v=d5b6b076"></script>
+</body>
+</html>

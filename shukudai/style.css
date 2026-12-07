@@ -1,0 +1,17 @@
+/* 今週の宿題だけの足し分（色・文字の段は ../mendan/style.css のまま。状態は色だけでなく言葉で出す） */
+.asof{font-size:12px;line-height:18px;color:var(--sub);margin:-4px 0 12px}
+.who{font-size:16px;line-height:24px;font-weight:700;margin:24px 0 8px}
+.who:first-child{margin-top:0}
+.anp{margin:0}
+.subj{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.subj h2{margin:0}
+.st.sub{background:var(--chip);color:var(--sub)}
+/* いちばん新しい授業: 「11/30（月）の授業」→ 宿題の言葉 */
+.hd{font-size:12px;line-height:18px;font-weight:700;color:var(--sub);margin:0 0 4px}
+.ht{font-size:16px;line-height:24px;font-weight:700;margin:0;overflow-wrap:anywhere}
+.ht.nashi{font-weight:400;color:var(--sub)}
+.hn{font-size:12px;line-height:18px;color:var(--sub);margin:4px 0 0}
+/* 前回の授業（小さく） */
+.mae{font-size:14px;line-height:22px;color:var(--sub);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.mae b{font-weight:700}
+.foot{margin:0 0 16px}

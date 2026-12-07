@@ -1,0 +1,21 @@
+/* 在籍の登録を結ぶ画面だけの足し分（色・文字の段は ../mendan/style.css のまま） */
+.card.hit{border-color:var(--accent)}
+.ir-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ir-who{margin:4px 0 0;font-size:14px;line-height:22px;color:var(--ink)}
+.ko{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.ko-namae{font-size:16px;line-height:24px;font-weight:700;margin-bottom:8px}
+.opts.gap{margin-top:0}
+.pick select{width:100%;font:inherit;font-size:16px;line-height:24px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;color-scheme:light dark}
+.kubun{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sub-btn.plain{color:var(--accent-ink);min-height:44px;width:100%}
+.sub-btn.mo{color:var(--danger-ink)}
+.sub-btn[disabled]{color:var(--sub);background:var(--chip);cursor:default}
+.opt[disabled]{cursor:default}
+.login h2{font-size:18px;line-height:26px;margin:0}
+.gbtn{min-height:44px;margin-top:12px;display:flex;justify-content:center}
+.login .sub-btn{width:100%;min-height:44px;margin-top:12px}
+h2.zumi{font-size:14px;line-height:22px;color:var(--sub);margin:24px 0 8px}
+/* 版62: すでに結んである LINE がある生徒を選んだときの警告（止めはしない） */
+.sude{margin-top:10px;border:2px solid var(--warn);background:var(--warn-soft);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:14px;line-height:22px}
+.sude b{display:block;font-size:16px;line-height:24px}

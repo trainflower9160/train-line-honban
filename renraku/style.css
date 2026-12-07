@@ -1,0 +1,27 @@
+/* 連絡事項だけの足し分（色・文字の段は ../mendan/style.css のまま。文字は 12・14・16・18 の4つ） */
+.ys,.ns{margin:0;padding:0;list-style:none}
+/* 予定: 1行＝日付・中身 */
+.y{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.y:first-child{border-top:0;padding-top:0}
+.y:last-child{padding-bottom:0}
+.y .d{font-size:16px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.y .t{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.y .b,.n .b{font-size:14px;line-height:22px;color:var(--sub);white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}
+.kyou{display:inline-block;font-size:12px;line-height:18px;font-weight:700;border-radius:8px;padding:2px 8px;margin-top:4px;background:var(--accent-soft);color:var(--accent-ink)}
+/* お知らせ・忘れ物・緊急: 1件＝見出し・本文・日付 */
+.n{padding:12px 0;border-top:1px solid var(--line)}
+.n:first-child{border-top:0;padding-top:0}
+.n:last-child{padding-bottom:0}
+.n .t{font-size:16px;line-height:24px;font-weight:700;overflow-wrap:anywhere}
+.n .b{color:var(--ink)}
+.n .d{font-size:12px;line-height:18px;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
+.n a,.y a{color:var(--accent-ink);overflow-wrap:anywhere}
+.nashi{margin:0;color:var(--sub)}
+/* 緊急は danger の面（色だけにしない＝見出しの言葉で伝える） */
+.kinkyu{background:var(--danger-soft);border-color:var(--danger)}
+.kinkyu h2,.kinkyu .t{color:var(--danger-ink)}
+.kinkyu .n{border-top-color:var(--danger)}
+.kinkyu .d{color:var(--ink)}
+.yarinaoshi{margin-top:12px}
+.asof{margin:0 0 8px}
+.asof.warn{color:var(--warn-ink)}

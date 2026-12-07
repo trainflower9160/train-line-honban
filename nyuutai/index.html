@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>入退室の記録｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=60293271">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1>入退室の記録<small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status">読み込んでいます…</div>
+
+  <!-- 塾が結んでいない LINE・初回の確認がまだの LINE には、記録を出さずに行き先だけ言う（結ぶ・確かめるのは「小テスト合否」の画面） -->
+  <section class="card" id="annai" hidden>
+    <h2 id="anHead"></h2>
+    <p class="anp" id="anBody"></p>
+  </section>
+
+  <!-- 生徒ごとに: だれの分か → 今日（いまの様子とタッチの時刻）→ これまでの記録（今月と先月。日ごとに1行） -->
+  <div id="list"></div>
+  <p class="note foot" id="foot" hidden>塾の入口でカードをかざした時刻を出しています（今月と先月の分）。かざし忘れた日は出ません。開き直すと新しい記録に変わります。</p>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="app.js?v=cec41edb"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>各種申込み｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=507e5d31">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1><span id="title">各種申込み</span><small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status">読み込んでいます…</div>
+
+  <!-- 入口: 受付中のものだけが並ぶ（中身はシートのタブ「申込み」） -->
+  <div id="listView" hidden>
+    <div id="items"></div>
+    <section class="card" id="nextCard" hidden>
+      <h2>これからの予定</h2>
+      <div id="nextRows"></div>
+    </section>
+  </div>
+
+  <!-- 会場模試 1ページ目: 模試を1つ選ぶ -->
+  <section class="card" id="moshi1" hidden>
+    <div class="f">
+      <span class="lb">受験する模試を選択してください</span>
+      <div class="opts col" id="kinds"></div>
+      <div class="note">対象は中学3年生です。</div>
+    </div>
+    <div class="f">
+      <button class="go" id="next" disabled>模試を選んでください</button>
+    </div>
+    <button class="back" id="back1" type="button">申込みの一覧へ戻る</button>
+  </section>
+
+  <!-- 会場模試 2ページ目: 名前と回 -->
+  <section class="card" id="moshi2" hidden>
+    <h2 id="kindTitle"></h2>
+    <div class="f">
+      <label class="lb" for="student">お子様のお名前</label>
+      <div class="opts gap" id="students" hidden></div>
+      <input type="text" id="student" maxlength="40" autocomplete="off">
+      <div class="note" id="studentNote"></div>
+    </div>
+    <div class="f">
+      <span class="lb">日程（いくつでも）</span>
+      <div class="opts col" id="rounds"></div>
+      <div class="chui" id="chui">締切日は、それぞれの日程の横に書いてあるとおりです。締切日以降のキャンセルはできかねますので、ご了承ください。</div>
+    </div>
+    <div class="f">
+      <button class="go" id="go" disabled>入力を確かめてください</button>
+    </div>
+    <button class="back" id="back2" type="button">模試を選び直す</button>
+  </section>
+
+  <!-- 送ったあと -->
+  <section class="card" id="done" hidden>
+    <div class="f">
+      <button class="go" id="again" type="button">ほかの模試も申し込む</button>
+    </div>
+    <button class="back" id="back3" type="button">申込みの一覧へ戻る</button>
+  </section>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="app.js?v=bd0a012f"></script>
+</body>
+</html>

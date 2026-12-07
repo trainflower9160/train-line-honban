@@ -1,0 +1,6 @@
+/* 時間割・年間予定表の入口。色と文字の大きさは ../mendan/style.css の決まりを使う */
+.go{display:block;margin:12px 0;padding:18px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  color:var(--ink);text-decoration:none;min-height:44px}
+.go:active{background:var(--accent-soft)}
+.go-main{display:block;font-size:18px;font-weight:700;color:var(--accent-ink)}
+.go-sub{display:block;margin-top:4px;font-size:14px;color:var(--sub)}

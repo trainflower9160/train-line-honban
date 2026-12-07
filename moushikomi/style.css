@@ -1,0 +1,23 @@
+/* 各種申込みだけの足し分（色・文字の段は ../mendan/style.css のまま） */
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.kind{display:inline-block;font-size:12px;line-height:18px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--chip);color:var(--sub)}
+.item h2{margin:8px 0 4px}
+.say{margin:0 0 4px}
+.until{font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 12px}
+.item .say:last-child,.item .until:last-child{margin-bottom:0}
+a.go{display:block;text-align:center;text-decoration:none}
+/* お知らせを読む → 申込む の順（お知らせは押すと外のブラウザで開く） */
+.lb.step{margin-top:12px}
+.docs{margin-bottom:4px}
+a.opt{display:block;text-decoration:none;box-sizing:border-box}
+.opts.gap{margin-bottom:8px}
+.opts.col{flex-direction:column}
+.opts.col .opt{width:100%;text-align:left}
+.opt small.side{display:inline;margin-left:12px}
+.opt.chk[aria-pressed=true]::before{content:"✓ "}
+.opt[disabled]{color:var(--sub);cursor:default}
+.chui{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.back{font:inherit;font-size:14px;line-height:22px;color:var(--accent-ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer;margin-top:16px}
+#done .back{margin-top:0}
+/* 面談申込みの行（説明のすぐ下がボタン。締切の行が無いぶんを空ける。12/5） */
+.item .say + .go{margin-top:12px}

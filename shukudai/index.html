@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>今週の宿題｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=f4baefce">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1>今週の宿題<small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status">読み込んでいます…</div>
+
+  <!-- 塾が結んでいない LINE・初回の確認がまだの LINE には、宿題を出さずに行き先だけ言う（結ぶ・確かめるのは「小テスト合否」の画面） -->
+  <section class="card" id="annai" hidden>
+    <h2 id="anHead"></h2>
+    <p class="anp" id="anBody"></p>
+  </section>
+
+  <div class="asof" id="asof" hidden></div>
+  <!-- 生徒ごとに: だれの分か → クラス（集団 → 個別）ごとに1枚。いちばん新しい授業の宿題と提出日・その下に前回 -->
+  <div id="list"></div>
+  <p class="note foot" id="foot" hidden>先生が授業の記録に入れた宿題を出しています。提出日は「次の授業の日」の目安です。講習やお休みの週・先生から別の指示があったときは、先生の指示に合わせてください。</p>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="app.js?v=025b4124"></script>
+</body>
+</html>

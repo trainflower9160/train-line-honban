@@ -1,0 +1,15 @@
+/* 成績の写真を送る画面だけの足し分（色・文字の段は ../mendan/style.css のまま） */
+.opts.gap{margin-bottom:8px}
+.lb.top{margin-top:12px}
+.sub-btn.plain{color:var(--accent-ink);min-height:44px;width:100%}
+.sub-btn[disabled]{color:var(--sub);background:var(--chip);cursor:default}
+.tips{margin:0 0 12px;padding:0 0 0 18px;font-size:14px;line-height:22px;color:var(--ink)}
+.tips li{margin-bottom:4px}
+.tips li:last-child{margin-bottom:0}
+.thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+.thumbs:empty{display:none}
+.thumb{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.thumb img{display:block;width:100%;height:140px;object-fit:contain;background:var(--bg)}
+.thumb .cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 8px;border-top:1px solid var(--line);font-size:12px;line-height:18px;color:var(--sub);font-variant-numeric:tabular-nums}
+.thumb .cap.warn{color:var(--warn-ink)}
+.thumb .sub-btn{min-height:40px;padding:6px 10px;flex:none}

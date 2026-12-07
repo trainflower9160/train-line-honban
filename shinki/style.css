@@ -1,0 +1,31 @@
+/* 新規の方の申込みだけの足し分（色・文字の段は ../mendan/style.css のまま。大きさは 18・16・14・12） */
+input[type=tel],input[type=email],input[type=date]{width:100%;font:inherit;font-size:16px;line-height:24px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-variant-numeric:tabular-nums;color-scheme:light dark}
+.sub-btn.plain{color:var(--accent-ink);min-height:44px}
+.wide{width:100%}
+.lead{margin:0 0 12px}
+.other{margin-top:8px}
+.opt.wide{text-align:left}
+/* 規約・個人情報の保護方針（たたんで出す。開くと本文） */
+.doc{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:12px}
+.doc summary{font-size:14px;line-height:22px;font-weight:700;color:var(--accent-ink);padding:11px 12px;min-height:44px;cursor:pointer}
+.doc .doctext{font-size:14px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 12px 12px}
+#info{white-space:pre-line}
+/* 送るボタンを押したあと、足りない欄を赤で囲む（色だけにしない＝欄の下に言葉を出す。面は塗らない） */
+.f.ng{border:2px solid var(--danger);border-radius:10px;padding:10px}
+.note.err{color:var(--danger-ink);font-weight:700}
+/* 生年月日（年・月・日を選ぶ）・郵便番号・同意のチェック（11/30 夜） */
+select{width:100%;min-width:0;font:inherit;font-size:16px;line-height:24px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 8px;min-height:46px;font-variant-numeric:tabular-nums;color-scheme:light dark}
+select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ymd{display:grid;grid-template-columns:4fr 3fr 3fr;gap:8px}
+.ymd.ym{grid-template-columns:1fr 1fr}
+input.zip{max-width:10em;font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:22px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;cursor:pointer}
+.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}
+.f.on .check{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.note.sumi{color:var(--accent-ink);font-weight:700}
+/* 個別授業: 選んだ科目ごとに「科目＋週の回数」の行（12/3） */
+.kbrows{display:grid;gap:8px;margin-top:8px}
+.kbrows:empty{display:none}
+.kbrow{display:grid;grid-template-columns:1fr 7.5em;gap:8px;align-items:center}
+.kbname{font-size:16px;line-height:24px;font-weight:700;color:var(--ink);padding-left:4px}
+.kbother{width:100%;min-width:0}

@@ -1,0 +1,61 @@
+/* 職員の画面だけの足し分（色・文字の段は ../mendan/style.css のまま。大きさは 18・16・14・12 と数値の 22） */
+input[type=date],input[type=time],select{font:inherit;font-size:16px;line-height:24px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-variant-numeric:tabular-nums;color-scheme:light dark}
+input[type=date],input[type=time]{width:100%}
+/* 上の切り替え（代講をお願いする／遅刻を知らせる。12/2 版35）: 2つを同じ幅で並べる */
+#modeBox{margin-bottom:16px}
+#modeBox .opt{flex:1;font-size:16px;line-height:24px;font-weight:700;text-align:center}
+/* 3つ（版38 で早退）: 「を」のあとで行を替えて2行にそろえる */
+#modeBox.three .opt{white-space:pre-line;padding-left:4px;padding-right:4px}
+.lb.top{margin-top:12px}
+.who{font-size:16px;line-height:24px;font-weight:700}
+/* 代講のお願い: 日ごとのカード（1日＝1枚）と「日にちを足す」 */
+#addBox{margin-bottom:16px}
+.dayhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.dayhd .lb{margin-bottom:0}
+#addDay{width:100%}
+.sub-btn.plain{color:var(--accent-ink);min-height:44px}
+.sub-btn[disabled]{color:var(--sub);background:var(--chip);cursor:default}
+
+/* 今日の欠席 */
+.day h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cnt{font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.cnt small{font-size:12px;line-height:18px;font-weight:700;color:var(--sub);margin-left:4px}
+.item{padding:12px 0;border-top:1px solid var(--line)}
+.item:last-child{padding-bottom:0}
+.item .nm{font-size:16px;line-height:24px;font-weight:700}
+.item .nm span{font-size:14px;line-height:22px;font-weight:400;color:var(--sub);margin-left:8px}
+.item .ln{margin-top:4px}
+.item .ln.sub{font-size:12px;line-height:18px;color:var(--sub)}
+.bd{display:inline-block;font-size:12px;line-height:18px;font-weight:700;border-radius:8px;padding:2px 8px;margin-right:8px;background:var(--chip);color:var(--sub)}
+.bd.danger{background:var(--danger-soft);color:var(--danger-ink)}
+.bd.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.none{color:var(--sub)}
+
+/* 今週と来週の授業（日ごとのカードは「今日の欠席」と同じ .day・.item） */
+.note.asof{margin:0 0 12px}
+.wk{font-size:14px;line-height:22px;font-weight:700;color:var(--sub);margin:0 0 8px}
+.day h2 .bd.kyou{background:var(--accent-soft,var(--chip));color:var(--accent-ink);margin:0}
+.daynote{font-size:14px;line-height:22px;color:var(--sub)}
+#jugyouBox .day h2+.item{border-top:0;padding-top:0}
+.item .nm{font-variant-numeric:tabular-nums}
+
+/* 資料（ページの画像） */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.pg{display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;color:var(--sub);font-variant-numeric:tabular-nums}
+.pg select{padding:8px;min-height:44px}
+.pagewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.pagewrap img{display:block;width:100%;height:auto;background:#fff}
+.pagewrap.big img{width:240%}
+.pagewrap.wait img{opacity:.35}
+
+/* 送るボタン: 足りないものがあるときの見た目（押せるままにして、押されたら何が足りないかを言う。12/1） */
+.go.off{background:var(--chip);color:var(--sub)}
+
+/* 面談の受付（返事待ち・確定のカードは「今日の欠席」と同じ .day・.item。ボタンは横に並べる） */
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts .go{flex:1;min-height:48px}
+.acts .sub-btn{min-height:48px;padding:8px 16px}
+.item .ask{margin-top:8px}
+#mreload{width:100%}
+/* 版62: 名前の確かめの印（今日の欠席） */
+.item .ln.ns{color:var(--warn-ink);font-weight:700}

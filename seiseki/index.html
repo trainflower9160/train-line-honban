@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>テスト結果・検定結果の写真を送る｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=5eeafc2d">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1>テスト結果・検定結果の写真を送る<small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status">読み込んでいます…</div>
+
+  <section class="card" id="formCard" hidden>
+    <div class="f">
+      <label class="lb" for="student">お子様のお名前</label>
+      <div class="opts gap" id="students" hidden></div>
+      <input type="text" id="student" maxlength="40" autocomplete="off" placeholder="例 山田 太郎">
+      <div class="note" id="studentNote"></div>
+    </div>
+  </section>
+
+  <section class="card" id="photoCard" hidden>
+    <div class="f">
+      <span class="lb">写真（<span id="maiMax">10</span>枚まで）</span>
+      <div class="note">定期テストの個票・通知表・検定の結果・模試の結果など。種類がちがうものも、まとめて送れます。</div>
+      <ul class="tips" id="tips">
+        <li>点数や評定の欄が読める大きさで写してください。</li>
+        <li>個票に得点分布のグラフがあるときは、グラフも入るようにお願いします（1枚に入りきらなければ、分けて写してください）。</li>
+        <li>通知表・検定の結果は、紙の全体が入るように写してください。</li>
+        <li>影や光の反射が入らないよう、明るい所で真上から写してください。</li>
+      </ul>
+      <div class="thumbs" id="thumbs"></div>
+      <button type="button" class="sub-btn plain" id="pick">写真をえらぶ・撮る</button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="note" id="photoNote"></div>
+    </div>
+    <div class="f">
+      <label class="lb" for="bikou">ひとこと（空欄でもかまいません）</label>
+      <textarea id="bikou" maxlength="200"></textarea>
+    </div>
+    <div class="f">
+      <button class="go" id="go" disabled>入力を確かめてください</button>
+    </div>
+  </section>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="app.js?v=b292c47a"></script>
+</body>
+</html>

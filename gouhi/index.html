@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>小テストの合否｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=37b9a9c8">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body>
+<main>
+  <h1>小テストの合否<small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status">読み込んでいます…</div>
+
+  <!-- 塾が結んだ生徒の、初回に1度だけの確認（下の名前と学年だけ。合否はまだ届いていない） -->
+  <section class="card" id="kkCard" hidden>
+    <h2>小テストの合否を表示します</h2>
+    <ul class="kk" id="kkList"></ul>
+    <p class="kkq" id="kkQ">お子さまで合っていますか。</p>
+    <div class="f"><button type="button" class="go" id="kkHai">はい、表示する</button></div>
+    <div class="f">
+      <button type="button" class="sub-btn kkno" id="kkChigau">ちがいます</button>
+      <div class="note">「ちがいます」を押すと、合否は表示せず、塾へお知らせが届きます。</div>
+    </div>
+  </section>
+
+  <div class="asof" id="asof" hidden></div>
+  <div id="list"></div>
+  <p class="note foot" id="foot" hidden>欠席した回・まだ結果が入っていない回は出していません。何のテストかは、記録のある回だけ出ます。再テストに受かると ✕ は ◯ に変わります。毎日 朝7時ごろと夜10時ごろに新しくなります。</p>
+
+  <button type="button" class="lk more" id="more" hidden>ここに出ていないお子さまを足したいとき</button>
+  <!-- 塾が結んでいない LINE に出す案内（版24: 合言葉の欄をやめた）。生徒の氏名と学年を書いて塾へ知らせる。送っただけでは合否は出ない -->
+  <section class="card" id="irCard" hidden>
+    <h2 id="irHead">塾での登録が必要です</h2>
+    <p class="irp" id="irLead">小テストの合否は、塾で LINE の登録を確かめた方にご覧いただいています。</p>
+    <p class="irp ird" id="irDone" hidden></p>
+    <div id="irForm">
+      <p class="irp" id="irLead2">下に生徒の氏名と学年を入れて送ると、塾に届きます。塾で確かめたあと、このメニューから見られるようになります。</p>
+      <div class="f">
+        <label class="lb" for="namae">生徒の氏名</label>
+        <input type="text" id="namae" maxlength="30" autocomplete="off">
+      </div>
+      <div class="f">
+        <span class="lb" id="gkLb">学年</span>
+        <div class="opts" id="grades" role="group" aria-labelledby="gkLb"></div>
+        <div class="note">小テストの合否は、小学4年〜中学3年が対象です。</div>
+      </div>
+      <div class="f">
+        <button type="button" class="go" id="go" disabled>氏名と学年を入れてください</button>
+        <div class="note">送っただけでは合否は表示されません。お急ぎの方は、塾までご連絡ください。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="../hakaru.js?v=e820f980"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="app.js?v=234995ef"></script>
+</body>
+</html>
