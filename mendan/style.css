@@ -54,3 +54,9 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
 .st{display:inline-block;font-size:12px;line-height:18px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--warn-soft);color:var(--warn-ink)}
 .st.ok{background:var(--ok-soft);color:var(--ok-ink)}
 [hidden]{display:none!important}
+/* 版67: 送った内容の控え（hikae.js。トークには出さず、画面の #msg の下に畳んで出す） */
+.hikae{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:-4px 0 16px;font-size:13px;line-height:20px}
+.hikae summary{font-size:13px;line-height:24px;font-weight:700;color:var(--sub);cursor:pointer;min-height:24px}
+.hikae-row{padding:8px 0;border-top:1px solid var(--line);margin-top:8px;overflow-wrap:anywhere}
+.hikae-row.new{color:var(--ok-ink)}
+.hikae-at{display:block;font-size:12px;line-height:18px;color:var(--sub);font-variant-numeric:tabular-nums}

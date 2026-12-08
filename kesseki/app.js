@@ -142,9 +142,11 @@
     m.hidden = !(head || body);
     if (kind !== 'wait') m.scrollIntoView({ block: 'nearest' });
   }
+  var ONAJI = DEMO;   // 版69: LINE の確かめが済み、端末の覚えがその人の物と分かったら true（それまで keep() は何も返さない）
   function keep(v) {
     try {
       if (v) localStorage.setItem(KEEP, JSON.stringify(v));
+      if (!ONAJI) return {};
       return JSON.parse(localStorage.getItem(KEEP) || '{}') || {};
     } catch (e) { return {}; }
   }
@@ -369,10 +371,12 @@
     if (res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return; }
     say('ng', head || '送れませんでした', res.error || '通信に失敗しました。電波のよい所でもう一度お試しください。');
   }
-  // 保護者のトークに1行残す（その返信として「受け付けました」が届く。通数を使わない）
+  // 版69（12/8 ユーザー「届けのたびに公式アカウントに通知が出ると、問い合わせなのか欠席連絡なのか判別がつかない」）:
+  // トークには何も出さない（前は liff.sendMessages で1行を出していた＝利用者の発言なので、公式アカウントに通知と未読が出る）。
+  // 送った内容は画面に控えとして出す（../hikae.js。この端末の中だけ）。いつも false を返す＝呼ぶ側は「トークに出なかった」ときの文になる
   function tell(text) {
-    if (DEMO || !liff.isInClient()) return Promise.resolve(false);
-    return liff.sendMessages([{ type: 'text', text: text }]).then(function () { return true; }, function () { return false; });
+    try { if (window.TRAIN_HIKAE) window.TRAIN_HIKAE.nokosu(text, DEMO); } catch (e) {}
+    return Promise.resolve(false);
   }
   function send() {
     if (S.busy || !S.ready || missing()) return;
@@ -471,6 +475,16 @@
   liff.init({ liffId: LIFF }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 版69: 端末に覚えた名前は、LINE の確かめが済んでから出す（別の人なら hito が消す）
+    try {
+      var OB = window.TRAIN_OBOE, di = liff.getDecodedIDToken();
+      if (OB && di && di.sub) {
+        OB.hito(di.sub); ONAJI = true;
+        var k = keep();
+        if (!S.touched.student && !$('student').value && k.student) $('student').value = k.student;
+        if (!S.touched.grade && !S.grade && FORM.grades.indexOf(k.grade) >= 0) { S.grade = k.grade; draw(); }
+      }
+    } catch (e) {}
     H.mark('LINE の確かめ');
     return load();
   }).catch(function (e) {

@@ -39,9 +39,11 @@
     if (body) m.appendChild(document.createTextNode(body));
     m.hidden = !(head || body);
   }
+  var ONAJI = DEMO;   // 版69: LINE の確かめが済み、端末の覚えがその人の物と分かったら true（それまで keep() は何も返さない）
   function keep(v) {
     try {
       if (v) localStorage.setItem(KEEP, JSON.stringify(v));
+      if (!ONAJI) return {};
       var mine = JSON.parse(localStorage.getItem(KEEP) || '{}') || {};
       if (!mine.student) mine.student = (JSON.parse(localStorage.getItem('train.kesseki') || '{}') || {}).student || '';
       return mine;
@@ -280,15 +282,40 @@
     if (res && res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return null; }
     return { head: head, body: (res && res.error) || '通信に失敗しました。電波のよい所でもう一度お試しください。' };
   }
+  // 版67: 前に開いたときの中身（入口の一覧・模試の回と名前）をこの端末に覚え、開いたらすぐ出す（../oboe.js。無くても今までどおり動く）。
+  // 申込みは受け口が受け付けるときに回・締切を確かめ直す（覚えた分が古くても、締め切った回は申し込めない）
+  var OB = window.TRAIN_OBOE || null, OK_LIST = 'moushikomi.list', OK_MOSHI = 'moushikomi.moshi';
+  function hasMoshi(list) { return !!list && (list.items || []).some(function (it) { return it.dest === MOSHI; }); }
+  function mae() {
+    try {
+      if (!OB || DEMO) return;
+      var a = OB.dasu(OK_LIST), b = OB.dasu(OK_MOSHI);
+      if (a && a.d && Array.isArray(a.d.items)) { S.list = { items: a.d.items, next: a.d.next || [] }; S.maeList = true; }
+      if (b && b.d && Array.isArray(b.d.kinds) && !(b.d.me && b.d.me.known === false)) { useMoshi(b.d); S.maeMoshi = true; }
+      if (S.maeList || S.maeMoshi) { draw(); H.mark('前回の分'); }
+    } catch (e) {}
+  }
+  function wasureru() { try { if (OB) { OB.wasureru(OK_LIST); OB.wasureru(OK_MOSHI); } } catch (e) {} }
   function loadMoshi() {
     if (S.moshiP) return S.moshiP;
     S.moshiP = api('moload').then(function (res) {
-      if (!res.ok) { S.moshiP = null; S.merr = oops(res, '読み込めませんでした'); draw(); return; }
-      if (res.me && res.me.known === false) { S.block = true; draw(); return; }
+      if (!res.ok) { S.moshiP = null; if (S.maeMoshi && !res.relogin) return; S.merr = oops(res, '読み込めませんでした'); draw(); return; }
+      if (res.me && res.me.known === false) { wasureru(); S.moshi = null; S.block = true; draw(); return; }
       res.kinds = res.kinds || [];
+      S.maeMoshi = false;
+      try { if (OB && !DEMO) OB.nokosu(OK_MOSHI, res); } catch (e) {}
+      useMoshi(res);
+      draw();
+    }).catch(function () { S.moshiP = null; if (S.maeMoshi) return; S.merr = oops(null, '読み込めませんでした'); draw(); });
+    return S.moshiP;
+  }
+  // 模試の回と名前を画面の状態に入れる（受け口の返事・前回の分のどちらでも）
+  function useMoshi(res) {
+    {
       S.moshi = res; S.merr = null;
       var k = kindOf(S.kind);
       if (!k || !k.rounds || !k.rounds.length) { S.kind = ''; S.dates = {}; }   // 返事を待つ間に選んだ種別に、受付中の回が無かった
+      else Object.keys(S.dates).forEach(function (d) { if (!k.rounds.some(function (r) { return r.date === d; })) delete S.dates[d]; });   // 選んであった回が受付を終えていた
       // 欄に入れる名前（欠席の画面と同じ決まり）: 受け口の student（前に面談・欠席で入れた名前）→ 無ければ名簿が1人のときその名前
       var me = res.me || {}, list = me.students || [], n = list.length;
       var pick = me.student != null ? me.student : (n === 1 ? list[0] : '');
@@ -298,24 +325,26 @@
           : me.kioku ? '前回のお名前を入れました。' + (n > 1 ? 'ほかのお子様のときは、上から選ぶか書き換えてください。' : 'ご兄弟のときは書き換えてください。')
           : '塾の名簿から入れました。ご兄弟のときは書き換えてください。';
       }
-      draw();
-    }).catch(function () { S.moshiP = null; S.merr = oops(null, '読み込めませんでした'); draw(); });
-    return S.moshiP;
+    }
   }
   function loadList() {
     return api('mlist').then(function (res) {
       H.mark('受け口' + naka()); H.show();
-      if (!res.ok) { S.lerr = oops(res, '読み込めませんでした'); draw(); return; }
+      if (!res.ok) { if (S.maeList && !res.relogin) return; S.lerr = oops(res, '読み込めませんでした'); draw(); return; }
       S.list = { items: res.items || [], next: res.next || [] };
+      S.maeList = false;
+      try { if (OB && !DEMO) OB.nokosu(OK_LIST, S.list); } catch (e) {}
       draw();
       // 模試の項目があれば、押される前に回の一覧を取りに行く（押してから 3〜5 秒待たせない）
-      if (S.list.items.some(function (it) { return it.dest === MOSHI; })) loadMoshi();
-    }).catch(function () { S.lerr = oops(null, '読み込めませんでした'); draw(); });
+      if (hasMoshi(S.list)) loadMoshi();
+    }).catch(function () { if (S.maeList) return; S.lerr = oops(null, '読み込めませんでした'); draw(); });
   }
-  // 保護者のトークに1行残す（その返信として「受け付けました」が届く。通数を使わない）
+  // 版69（12/8 ユーザー「届けのたびに公式アカウントに通知が出ると、問い合わせなのか欠席連絡なのか判別がつかない」）:
+  // トークには何も出さない（前は liff.sendMessages で1行を出していた＝利用者の発言なので、公式アカウントに通知と未読が出る）。
+  // 送った内容は画面に控えとして出す（../hikae.js。この端末の中だけ）。いつも false を返す＝呼ぶ側は「トークに出なかった」ときの文になる
   function tell(text) {
-    if (DEMO || !liff.isInClient()) return Promise.resolve(false);
-    return liff.sendMessages([{ type: 'text', text: text }]).then(function () { return true; }, function () { return false; });
+    try { if (window.TRAIN_HIKAE) window.TRAIN_HIKAE.nokosu(text, DEMO); } catch (e) {}
+    return Promise.resolve(false);
   }
   function send() {
     if (S.busy || missing()) return;
@@ -357,13 +386,21 @@
   draw();
   H.mark('この画面');
   function start() {
-    if (view() !== 'list') loadMoshi();
+    // 版67: 入口の一覧と模試の回を並べて取りに行く（前は一覧の返事を待ってから模試を取りに行った＝2回ぶん待った）。
+    // 前回の一覧に模試の項目が無かった人は、今までどおり一覧の返事を見てから
+    if (view() !== 'list' || (!DEMO && (!S.list || hasMoshi(S.list)))) loadMoshi();
     return loadList();
   }
   if (DEMO) { start(); return; }
   liff.init({ liffId: LIFF }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 前回の分は、LINE の確かめが済み、前に覚えた人と同じ LINE のときだけ出す（確かめの前には出さない＝共用の端末で前の人の中身を見せない）
+    try {
+      var di = liff.getDecodedIDToken();
+      if (OB && di && di.sub && OB.hito(di.sub)) mae(); else wasureru();
+      if (OB && di && di.sub) { ONAJI = true; if (!S.touched && !$('student').value) $('student').value = keep().student || ''; }
+    } catch (e) {}
     H.mark('LINE の確かめ');
     return start();
   }).catch(function (e) {

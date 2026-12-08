@@ -15,6 +15,8 @@
   // rows＝受け口が返した日程（定期・都立・共通・私立）／me＝結んである生徒の学年と学校／g・s＝自分で選んだ学年と学校
   // kari＝結んである人がテスト用に選んだ学年と学校（覚えない。開き直すと自分の分に戻る）
   var S = { idToken: '', rows: [], me: [], schools: [], skew: 0, g: '', s: '', kari: null, timers: [] };
+  // 版67: 前に開いたときの中身をこの端末に覚え、開いたらすぐ出す（../oboe.js。無くても今までどおり動く）
+  var OB = window.TRAIN_OBOE || null, OKEY = 'nittei', MAE = null, UGOKU = false;
   var P = { g: '', s: null };   // 選んでいる途中（s: null＝まだ・''＝そのほかの中学校）
 
   function el(tag, attrs, text) {
@@ -371,15 +373,51 @@
     if (res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return; }
     say('ng', head, res.error || '通信に失敗しました。電波のよい所でもう一度お試しください。');
   }
+  // 秒の数えを始める（1回だけ）
+  function ugokasu() {
+    if (UGOKU) return;
+    UGOKU = true;
+    loop();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  }
+  // 版67: 前回の分をすぐ出す（受け口の返事で差し替える）。受け口の時刻（now）は覚えない＝時計のずれは返事が来てから直す
+  function mae() {
+    try {
+      MAE = OB && !DEMO ? OB.dasu(OKEY) : null;
+      if (!MAE || !MAE.d || !Array.isArray(MAE.d.rows)) { MAE = null; return false; }
+      show(MAE.d);
+      say('wait', '', OB.chuu(MAE.t));
+      ugokasu();
+      H.mark('前回の分');
+      return true;
+    } catch (e) { MAE = null; return false; }
+  }
+  function kesu() {
+    try { if (OB) OB.wasureru(OKEY); } catch (e) {}
+    MAE = null; S.rows = []; S.me = []; S.staff = false; S.zenbu = false; S.kari = null;
+    $('list').textContent = ''; $('pick').hidden = true; $('kae').hidden = true;
+  }
   function load() {
     return api('nload').then(function (res) {
       H.mark('受け口' + naka()); H.show();
-      if (!res.ok) return fail(res, '読み込めませんでした');
+      if (!res.ok) {
+        if (MAE && !res.relogin) return say('ng', '新しい内容を読み込めませんでした', OB.furui(MAE.t));
+        kesu();
+        return fail(res, '読み込めませんでした');
+      }
       say('', '', '');
-      show(res);
-      loop();
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
-    }).catch(function () { fail({}, '読み込めませんでした'); });
+      // 前回の分を出している間に利用者が学年・学校を選び始めていたら、選ぶ欄はそのままにして中身だけ替える
+      if (MAE && (!$('pick').hidden || S.kari)) { seiri(res); if (S.kari) render(); }
+      else show(res);
+      MAE = null;
+      ugokasu();
+      try {
+        if (OB && !DEMO) { var keep = {}; for (var kk in res) if (kk !== 'now' && kk !== 'ms' && kk !== 'msv') keep[kk] = res[kk]; OB.nokosu(OKEY, keep); }
+      } catch (e) {}
+    }).catch(function () {
+      if (MAE) return say('ng', '新しい内容を読み込めませんでした', OB.furui(MAE.t));
+      fail({}, '読み込めませんでした');
+    });
   }
 
   $('go').onclick = kimeru;
@@ -400,6 +438,8 @@
   liff.init({ liffId: LIFF }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 前回の分は、LINE の確かめが済み、前に覚えた人と同じ LINE のときだけ出す（確かめの前には出さない＝共用の端末で前の人の中身を見せない）
+    try { var di = liff.getDecodedIDToken(); if (OB && di && di.sub && OB.hito(di.sub)) mae(); else kesu(); } catch (e) {}
     H.mark('LINE の確かめ');
     return load();
   }).catch(function (e) {

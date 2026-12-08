@@ -12,6 +12,9 @@
   // 欄は受け口の返事（名前・面談の種類・空き枠）が来てから、そろえて出す。それまでは「読み込んでいます…」だけ（11/30。前は欄を先に出して、名前と空き枠があとから入っていた）
   // touched＝名前の欄を利用者が自分で入れた（送信のあとの読み直しで上書きしない）。dropped＝種類を替えたせいで外した枠の知らせ
   var S = { idToken: '', data: null, touched: false, course: '', date: '', time: '', busy: false, dropped: '', gakunen: '', gakkou: '' };
+  // 版67: 前に開いたときの中身（名前・種類・空き枠・自分の予約）をこの端末に覚え、開いたらすぐ出す（../oboe.js）。
+  // S.furui＝いま出しているのは前回の分（受け口の返事が来るまで、予約と取り消しは押せない）
+  var OB = window.TRAIN_OBOE || null, OKEY = 'mendan', MAE = null;
   // 新規の面談だけ聞く欄（版56・12/4 ユーザー）: ふりがな・学年・在学校名。学年と学校の '*' は「その他（書く）」。
   //   学校の選択肢は体験申込（web\shinki\app.js の GAKKOU）と同じ。直すときは両方
   var SHINKI = '三者面談（新規）';
@@ -147,9 +150,9 @@
 
     var go = $('go');
     var pick = days.filter(function (s) { return s.date === S.date; })[0];
-    go.disabled = S.busy || !(S.date && S.time);
+    go.disabled = S.busy || S.furui || !(S.date && S.time);
     go.textContent = S.busy ? '送っています…' : (S.date && S.time)
-      ? pick.label + ' ' + S.time + '〜 でリクエストする' : '日にちと時刻を選んでください';
+      ? (S.furui ? '空き枠を確かめています…' : pick.label + ' ' + S.time + '〜 でリクエストする') : '日にちと時刻を選んでください';
     $('raceBox').hidden = !(TEST && S.date && S.time);
 
     var mc = $('mineCard'), m = $('mine'); m.textContent = '';
@@ -224,10 +227,34 @@
       : '塾の名簿から入れました。ご兄弟のときは書き換えてください。';
   }
 
+  // 版67: 前回の分をすぐ出す（受け口の返事で差し替える）
+  function mae() {
+    try {
+      MAE = OB && !DEMO ? OB.dasu(OKEY) : null;
+      var d = MAE && MAE.d;
+      if (!d || !d.me || !d.me.known || !Array.isArray(d.slots) || !Array.isArray(d.courses) || !d.courses.length || !Array.isArray(d.mine)) { MAE = null; return false; }
+      S.data = d; S.furui = true;
+      fillName(d.me);
+      draw();
+      say('wait', '', OB.chuu(MAE.t));
+      H.mark('前回の分');
+      return true;
+    } catch (e) { MAE = null; S.furui = false; return false; }
+  }
+  function kesu() {
+    try { if (OB) OB.wasureru(OKEY); } catch (e) {}
+    MAE = null; S.furui = false; S.data = null; $('formCard').hidden = true; $('mineCard').hidden = true;
+  }
   function load(keepMsg) {
     return api('load').then(function (res) {
       if (!keepMsg) { H.mark('受け口' + naka()); H.show(); }
-      if (!res.ok) return fail(res, S.data ? '' : '読み込めませんでした');
+      if (!res.ok) {
+        if (MAE && S.furui && !res.relogin) return say('ng', '新しい空き枠を読み込めませんでした', '電波のよい所で開き直してください。');
+        if (S.furui) kesu();
+        return fail(res, S.data ? '' : '読み込めませんでした');
+      }
+      S.furui = false; MAE = null;
+      try { if (OB && !DEMO) { if (res.me && res.me.known) OB.nokosu(OKEY, res); else OB.wasureru(OKEY); } } catch (e) {}
       S.data = res;
       fillName(res.me);
       if (!res.courses.some(function (c) { return c.name === S.course; })) S.course = '';
@@ -244,10 +271,12 @@
     if (res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return; }
     say('ng', head || '送れませんでした', res.error || '通信に失敗しました。電波のよい所でもう一度お試しください。');
   }
-  // 保護者のトークに1行残す（その返信として「受け付けました」が届く。通数を使わない）
+  // 版69（12/8 ユーザー「届けのたびに公式アカウントに通知が出ると、問い合わせなのか欠席連絡なのか判別がつかない」）:
+  // トークには何も出さない（前は liff.sendMessages で1行を出していた＝利用者の発言なので、公式アカウントに通知と未読が出る）。
+  // 送った内容は画面に控えとして出す（../hikae.js。この端末の中だけ）。いつも false を返す＝呼ぶ側は「トークに出なかった」ときの文になる
   function tell(text) {
-    if (DEMO || !liff.isInClient()) return Promise.resolve(false);
-    return liff.sendMessages([{ type: 'text', text: text }]).then(function () { return true; }, function () { return false; });
+    try { if (window.TRAIN_HIKAE) window.TRAIN_HIKAE.nokosu(text, DEMO); } catch (e) {}
+    return Promise.resolve(false);
   }
   function bookBody() {
     var b = { date: S.date, time: S.time, course: S.course, student: $('student').value.trim(), note: $('note').value.trim() };
@@ -255,7 +284,7 @@
     return b;
   }
   function book() {
-    if (S.busy) return;
+    if (S.busy || S.furui) return;
     if (!$('student').value.trim()) { say('ng', '生徒の名前を入れてください', ''); $('student').focus(); return; }
     var t = shinkiTarinai();
     if (t) {
@@ -281,6 +310,7 @@
     }).catch(function () { S.busy = false; fail({}); draw(); });
   }
   function cancel(r) {
+    if (S.furui) return;
     if (S.busy || !confirm(r.label + ' ' + r.time + '〜 の予約を取り消しますか？')) return;
     S.busy = true; draw();
     api('cancel', { id: r.id }).then(function (res) {
@@ -316,6 +346,8 @@
   liff.init({ liffId: C.LIFF_ID }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 前回の分は、LINE の確かめが済み、前に覚えた人と同じ LINE のときだけ出す（確かめの前には出さない＝共用の端末で前の人の中身を見せない）
+    try { var di = liff.getDecodedIDToken(); if (OB && di && di.sub && OB.hito(di.sub)) mae(); else kesu(); } catch (e) {}
     H.mark('LINE の確かめ');
     return load();
   }).catch(function (e) {

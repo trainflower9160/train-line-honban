@@ -19,6 +19,9 @@
   // photos の1枚: { b64, thumb, small, sent }。uke＝途中で止まった受付の番号（もう一度押すと、続きを同じ受付に足す）
   var S = { idToken: '', data: null, ready: false, touched: {}, photos: [], loading: 0, busy: false, uke: '', prog: '' };
   var KEEP = 'train.seiseki';   // この端末に、前回の名前だけ覚えておく
+  // 版67: 前に開いたときの名簿の名前（me）をこの端末に覚え、LINE の確かめが済んだらすぐ出す（../oboe.js。無くても今までどおり動く）。
+  // 覚えるのは名前だけ（写真の枚数の上限・前回の受付は覚えない）。送るボタンは今までどおり、受け口の返事（S.ready）が来るまで押せない
+  var OB = window.TRAIN_OBOE || null, OKEY = 'seiseki', MAE = null;
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -39,9 +42,11 @@
     m.hidden = !(head || body);
     if (kind !== 'wait') m.scrollIntoView({ block: 'nearest' });
   }
+  var ONAJI = DEMO;   // 版69: LINE の確かめが済み、端末の覚えがその人の物と分かったら true（それまで keep() は何も返さない）
   function keep(v) {
     try {
       if (v) localStorage.setItem(KEEP, JSON.stringify(v));
+      if (!ONAJI) return {};
       return JSON.parse(localStorage.getItem(KEEP) || '{}') || {};
     } catch (e) { return {}; }
   }
@@ -210,10 +215,12 @@
     if (res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return; }
     say('ng', head || '送れませんでした', res.error || '通信に失敗しました。電波のよい所でもう一度お試しください。写真は選んだままです。');
   }
-  // 保護者のトークに1行残す（その返信として「受け取りました」が届く。通数を使わない）
+  // 版69（12/8 ユーザー「届けのたびに公式アカウントに通知が出ると、問い合わせなのか欠席連絡なのか判別がつかない」）:
+  // トークには何も出さない（前は liff.sendMessages で1行を出していた＝利用者の発言なので、公式アカウントに通知と未読が出る）。
+  // 送った内容は画面に控えとして出す（../hikae.js。この端末の中だけ）。いつも false を返す＝呼ぶ側は「トークに出なかった」ときの文になる
   function tell(text) {
-    if (DEMO || !liff.isInClient()) return Promise.resolve(false);
-    return liff.sendMessages([{ type: 'text', text: text }]).then(function () { return true; }, function () { return false; });
+    try { if (window.TRAIN_HIKAE) window.TRAIN_HIKAE.nokosu(text, DEMO); } catch (e) {}
+    return Promise.resolve(false);
   }
   // 1枚ずつ送る。1枚目で受付番号をもらい、2枚目からは同じ受付に足す。途中で止まったら、もう一度押すと続きから
   function send() {
@@ -269,26 +276,66 @@
     say('', '', '');
     draw();
   }
+  // 名簿の名前を欄に入れる（受け口の返事・前回の分のどちらでも）。利用者が自分で入れたあとは上書きしない
+  function fillName(me) {
+    var k = keep(), n = me.students.length;
+    var pick = me.student || (n === 1 ? me.students[0] : '');
+    if (S.touched.student) return;
+    $('student').value = pick || (n ? '' : (k.student || ''));
+    $('studentNote').textContent = n > 1 && !pick ? 'お名前を選んでください。' : pick ? 'ご兄弟のときは書き換えてください。' : '姓と名の両方をお書きください。';
+  }
+  // 版67: 前回の分（名簿の名前）をすぐ出す（受け口の返事で差し替える）。名簿に名前があった人の分だけ。S.ready は立てない＝返事が来るまで送れない
+  function mae() {
+    try {
+      MAE = OB && !DEMO ? OB.dasu(OKEY) : null;
+      var d = MAE && MAE.d;
+      if (!d || !d.me || !Array.isArray(d.me.students) || !d.me.students.length) { MAE = null; return false; }
+      S.data = { me: { students: d.me.students, student: d.me.student || '' }, form: { maxMai: MAX_MAI }, sent: null };
+      fillName(S.data.me);
+      draw();
+      say('wait', '', OB.chuu(MAE.t));
+      H.mark('前回の分');
+      return true;
+    } catch (e) { MAE = null; return false; }
+  }
+  // 覚えた分を消す。前回の分を出していたら、名前の欄を first() のときの形に戻す
+  function kesu() {
+    try { if (OB) OB.wasureru(OKEY); } catch (e) {}
+    var dashita = !!MAE;
+    MAE = null;
+    if (!dashita || S.ready) return;
+    S.data = { me: { students: [], student: '' }, form: { maxMai: MAX_MAI }, sent: null };
+    S.touched = {};
+    $('student').value = keep().student || '';
+    $('studentNote').textContent = '';
+    say('', '', '');
+    draw();
+  }
+  var FURUI = ['新しい内容を確かめられませんでした', '電波のよい所で開き直してください。写真は、確かめが済んでから送れます。'];
   function load() {
     return api('rload').then(function (res) {
       H.mark('受け口' + naka()); H.show();
       if (!res.ok) {
         if (res.known === false) {
+          kesu();
           $('formCard').hidden = true; $('photoCard').hidden = true;
           say('ng', '友だち追加が必要です', res.error || '');
           return;
         }
+        if (MAE && !res.relogin) return say('ng', FURUI[0], FURUI[1]);
+        kesu();
         return fail(res, '読み込めませんでした');
       }
       S.data = res; S.ready = true;
-      var k = keep(), n = res.me.students.length;
-      var pick = res.me.student || (n === 1 ? res.me.students[0] : '');
-      if (!S.touched.student) {
-        $('student').value = pick || (n ? '' : (k.student || ''));
-        $('studentNote').textContent = n > 1 && !pick ? 'お名前を選んでください。' : pick ? 'ご兄弟のときは書き換えてください。' : '姓と名の両方をお書きください。';
-      }
+      try { if (OB && !DEMO) { if (res.me.students.length) OB.nokosu(OKEY, { me: res.me }); else OB.wasureru(OKEY); } } catch (e) {}
+      fillName(res.me);
       if (res.sent) say('wait', '', '前回の受付: ' + res.sent.at.slice(0, 16) + '（' + (res.sent.mai ? res.sent.mai + '枚・' : '') + '受付番号 ' + res.sent.id + '）');
+      else if (MAE && $('msg').className === 'msg wait') say('', '', '');   // 「前回の内容です」の1行を消す（写真の知らせが出ていたら残す）
+      MAE = null;
       draw();
+    }).catch(function (e) {
+      if (MAE) return say('ng', FURUI[0], FURUI[1]);
+      throw e;
     });
   }
 
@@ -309,8 +356,15 @@
   H.mark('この画面');
   if (DEMO) { load(); return; }
   liff.init({ liffId: LIFF }).then(function () {
-    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    if (!liff.isLoggedIn()) { try { if (OB) OB.wasureru(OKEY); } catch (e) {} liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 前回の分を出すのは、LINE の確かめが済んで、前に覚えた人と同じ LINE と分かったときだけ。
+    // 別の人・確かめられないときは、この画面の覚えを消して、今までどおり受け口の返事を待つ
+    var onaji = false;
+    try { var di = liff.getDecodedIDToken(); onaji = !!(OB && di && di.sub && OB.hito(di.sub)); } catch (e) { onaji = false; }
+    if (onaji) mae(); else { try { if (OB) OB.wasureru(OKEY); } catch (e) {} }
+    // 版69: 端末に覚えた名前は、LINE の確かめが済んでから出す（別の人なら hito が消す）
+    try { if (OB && di && di.sub) { ONAJI = true; if (!$('student').value) $('student').value = keep().student || ''; } } catch (e) {}
     H.mark('LINE の確かめ');
     return load();
   }).catch(function (e) {

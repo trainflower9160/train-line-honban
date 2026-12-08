@@ -11,6 +11,8 @@
     H[k] = function (a) { try { return H0[k] ? H0[k](a) : ''; } catch (e) { return ''; } };
   });
   var S = { idToken: '' };
+  // 版67: 前に開いたときの中身をこの端末に覚え、開いたらすぐ出す（../oboe.js。無くても今までどおり動く）
+  var OB = window.TRAIN_OBOE || null, OKEY = 'nyuutai', MAE = null;
   var KOTOBA = { 'in': '入室', 'out': '退室' };
 
   function el(tag, attrs, text) {
@@ -163,17 +165,38 @@
     if (res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return; }
     say('ng', head, res.error || '通信に失敗しました。電波のよい所でもう一度お試しください。');
   }
+  // 版67: 前回の分をすぐ出す（受け口の返事で差し替える）。記録が出ていた人の分だけ
+  function mae() {
+    try {
+      MAE = OB && !DEMO ? OB.dasu(OKEY) : null;
+      if (!MAE || !MAE.d || !MAE.d.known || !(MAE.d.students || []).length) { MAE = null; return false; }
+      show(MAE.d);
+      say('wait', '', OB.chuu(MAE.t));
+      H.mark('前回の分');
+      return true;
+    } catch (e) { MAE = null; return false; }
+  }
+  function kesu() { try { if (OB) OB.wasureru(OKEY); } catch (e) {} MAE = null; $('list').textContent = ''; $('foot').hidden = true; $('annai').hidden = true; }
   function load() {
     return api('ioload').then(function (res) {
       H.mark('受け口' + naka()); H.show();
-      if (!res.ok) return fail(res, '読み込めませんでした');
+      if (!res.ok) {
+        if (MAE && !res.relogin) return say('ng', '新しい内容を読み込めませんでした', OB.furui(MAE.t));
+        kesu();
+        return fail(res, '読み込めませんでした');
+      }
       if (!res.known) {
+        kesu();
         say('ng', '友だち追加が必要です', '学習塾TRAIN の公式アカウントを友だち追加してから、トークのメニューから開いてください。');
         return;
       }
       say('', '', '');
       show(res);
-    }).catch(function () { fail({}, '読み込めませんでした'); });
+      try { if (OB && !DEMO) OB.nokosu(OKEY, res); } catch (e) {}
+    }).catch(function () {
+      if (MAE) return say('ng', '新しい内容を読み込めませんでした', OB.furui(MAE.t));
+      fail({}, '読み込めませんでした');
+    });
   }
 
   if (C.LABEL) { $('label').textContent = C.LABEL; $('label').hidden = false; }
@@ -183,6 +206,8 @@
   liff.init({ liffId: LIFF }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 前回の分は、LINE の確かめが済み、前に覚えた人と同じ LINE のときだけ出す（確かめの前には出さない＝共用の端末で前の人の中身を見せない）
+    try { var di = liff.getDecodedIDToken(); if (OB && di && di.sub && OB.hito(di.sub)) mae(); else kesu(); } catch (e) {}
     H.mark('LINE の確かめ');
     return load();
   }).catch(function (e) {

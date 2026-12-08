@@ -20,6 +20,10 @@
   });
   // v＝欄の値（選ぶ欄は選んだ字・いくつでも選ぶ欄は配列・同意は true）。other＝「その他」に書いた字。sumi＝記録は無いが「済み」と申告して進んだ
   var S = { idToken: '', data: null, v: {}, other: {}, sumi: false, busy: false, aka: false, part: {} };   // aka＝送るボタンを押して足りない欄があった（赤で囲む）
+  // 版67（登録変更届けだけ）: 前に開いたときの台帳の名前・学年をこの端末に覚え、LINE の確かめが済んだらすぐ欄を出す（../oboe.js。無くても今までどおり動く）。
+  // S.furui＝いま出しているのは前回の分（受け口の返事が来るまで、届けは送れない）。MAEV＝前回の分から欄に入れた値（返事が来たら、替えていない欄だけ入れ替える）。
+  // 体験・入塾の申込みは覚えない（前の段が済んだか・規約の本文を、開くたびに受け口で確かめる画面なので）
+  var OB = HEN ? (window.TRAIN_OBOE || null) : null, OKEY = 'henkou', MAE = null, MAEV = null;
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -554,8 +558,8 @@
       });
     });
     var miss = ps.length ? ps[0].msg : '', go = $('go');
-    go.disabled = S.busy;   // 足りない欄があっても押せる（押すと、足りない欄を赤で囲んで最初の欄まで動かす）
-    go.textContent = S.busy ? '送っています…' : HEN ? 'この内容で届けを送る' : P === 'taiken' ? 'この内容で体験授業を申し込む' : 'この内容で入塾を申し込む';
+    go.disabled = S.busy || !!S.furui;   // 足りない欄があっても押せる（押すと、足りない欄を赤で囲んで最初の欄まで動かす）。前回の分を出している間は押せない
+    go.textContent = S.busy ? '送っています…' : S.furui ? '登録の内容を確かめています…' : HEN ? 'この内容で届けを送る' : P === 'taiken' ? 'この内容で体験授業を申し込む' : 'この内容で入塾を申し込む';
     $('goNote').className = 'note' + (miss ? (S.aka ? ' err' : ' warn') : '');
     $('goNote').textContent = !miss ? '送ったあとは、塾からのご連絡をお待ちください。'
       : S.aka ? 'まだ送れません。赤い枠の欄（あと ' + ps.length + ' か所）を確かめてください: ' + miss + '。'
@@ -563,9 +567,12 @@
   }
 
   // ---- 開く・前の段・送る ----
+  // 版69（12/8 ユーザー「届けのたびに公式アカウントに通知が出ると、問い合わせなのか欠席連絡なのか判別がつかない」）:
+  // トークには何も出さない（前は liff.sendMessages で1行を出していた＝利用者の発言なので、公式アカウントに通知と未読が出る）。
+  // 送った内容は画面に控えとして出す（../hikae.js。この端末の中だけ）。いつも false を返す＝呼ぶ側は「トークに出なかった」ときの文になる
   function tell(text) {
-    if (DEMO || !liff.isInClient()) return Promise.resolve(false);
-    return liff.sendMessages([{ type: 'text', text: text }]).then(function () { return true; }, function () { return false; });
+    try { if (window.TRAIN_HIKAE) window.TRAIN_HIKAE.nokosu(text, DEMO); } catch (e) {}
+    return Promise.resolve(false);
   }
   function go(url) {
     if (!DEMO && window.liff && liff.isInClient()) liff.openWindow({ url: url, external: false });
@@ -581,7 +588,7 @@
     $('gateNote').textContent = 'この LINE に' + (t ? '面談' : '体験授業') + 'の記録が無い方のお申込みは、塾で確かめてからのご連絡になります。';
     $('gate').hidden = false;
   }
-  function showForm() {
+  function showForm(sonomama) {   // sonomama＝欄は作り直さない（前回の分で出した欄を、受け口の返事に合わせるとき）
     var d = S.data, info = [];
     if (!HEN && d.kiyaku.length < (P === 'nyuujuku' ? 2 : 1)) {
       $('gate').hidden = true; $('form').hidden = true;
@@ -610,12 +617,12 @@
       });
     }
     $('gate').hidden = true;
-    build();
+    if (!sonomama) build();
     $('form').hidden = false;
     draw();
   }
   function send() {
-    if (S.busy) return;
+    if (S.busy || S.furui) return;
     var ps = problems();
     if (ps.length) {   // 送らずに、足りない欄を全部赤で囲んで、最初の欄を画面のまん中へ
       S.aka = true;
@@ -647,6 +654,7 @@
     api(P, { f: f, sumi: S.sumi }).then(function (res) {
       S.busy = false; t2 = Date.now();
       if (!res.ok) { fail(res); draw(); return; }
+      try { if (OB) OB.wasureru(OKEY); } catch (e) {}   // 版67: 届けを送ったあとは、次に開いたとき受け口の返事を待つ
       $('form').hidden = true;
       return tell(res.message).then(function (sent) {
         H.add('送信: 受け口 ' + H.sec(t2 - t1) + naka() + ' → トークへ ' + H.sec(Date.now() - t2));
@@ -663,18 +671,73 @@
       });
     }).catch(function () { S.busy = false; fail({}); draw(); });
   }
+  // 版67: 前回の分（台帳の名前・学年）で欄をすぐ出す（受け口の返事で差し替える）。今日の日付は覚えず、返事が来るまでこの端末の日付で欄を作る
+  function kyou() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mae() {
+    try {
+      MAE = OB && !DEMO ? OB.dasu(OKEY) : null;
+      var d = MAE && MAE.d;
+      if (!d || !d.me || !Array.isArray(d.me.students)) { MAE = null; return false; }
+      S.data = { ok: true, known: true, open: true, kiyaku: [], today: kyou(), ymSaki: d.ymSaki, sent: null,
+                 me: { students: d.me.students, student: d.me.student || '', grade: d.me.grade || '' } };
+      MAEV = { seito: S.data.me.student, seitoSel: S.data.me.student, gakunen: S.data.me.grade };
+      for (var k in MAEV) S.v[k] = MAEV[k];
+      S.furui = true;
+      showForm();
+      say('wait', '', OB.chuu(MAE.t));
+      H.mark('前回の分');
+      return true;
+    } catch (e) { kesu(); return false; }
+  }
+  function kesu() {
+    try { if (OB) OB.wasureru(OKEY); } catch (e) {}
+    MAE = null; MAEV = null; S.furui = false; S.data = null;
+    S.v = {}; S.other = {}; S.part = {}; S.aka = false;
+    fields().forEach(function (fd) { fd.kbSig = null; });   // 次に欄を作るとき、個別授業の行も作り直させる
+    $('form').hidden = true;
+  }
+  // 前回の分で出した欄を、受け口の返事に合わせる。欄を作り直すのは、年か休塾の年数が替わったときだけ（打っている途中の欄を動かさない）
+  function awaseru(old) {
+    var d = S.data;
+    if (old.today.slice(0, 4) !== d.today.slice(0, 4) || (+old.ymSaki || 3) !== (+d.ymSaki || 3)) {
+      fields().forEach(function (fd) { fd.kbSig = null; });   // 個別授業の行も作り直させる
+      return showForm();
+    }
+    fields().forEach(function (fd) { if (fd.kind === 'f' && fd.input) { fd.input.min = d.today; fd.input.max = nen(d.today); } });
+    showForm(true);
+  }
+  var FURUI = ['新しい内容を確かめられませんでした', '電波のよい所で開き直してください。確かめが済むまで、届けは送れません。'];
   function start() {
     return api(HEN ? 'eload' : 'tload', { p: P }).then(function (res) {
       H.mark('受け口' + naka()); H.show();
-      if (!res.ok) return fail(res, '読み込めませんでした');
+      if (!res.ok) {
+        if (MAE && res.known !== false && !res.relogin) return say('ng', FURUI[0], FURUI[1]);
+        if (MAE) kesu();
+        return fail(res, '読み込めませんでした');
+      }
+      var old = MAE ? S.data : null, mv = MAE ? MAEV : null;   // 前回の分を出していたとき
+      MAE = null; MAEV = null; S.furui = false;
       S.data = res;
       if (HEN) {   // 前の段は無い。台帳の名前と学年を初めから入れる（兄弟が居るときは選ぶ）
         res.open = true; res.kiyaku = [];
         var me = res.me || {};
-        if (me.student) { S.v.seito = me.student; S.v.seitoSel = me.student; }
-        if (me.grade) S.v.gakunen = me.grade;
+        if (mv) {   // 前回の分で入れたままの欄だけ、新しい返事の値に入れ替える（利用者が選び直した欄はそのまま）
+          [['seito', me.student], ['seitoSel', me.student], ['gakunen', me.grade]].forEach(function (x) {
+            if ((S.v[x[0]] || '') !== mv[x[0]]) return;
+            S.v[x[0]] = x[1] || '';
+            var fd = byKey(x[0]);
+            if (fd && fd.input) fd.input.value = S.v[x[0]];   // 書く欄（台帳に名前が無いときの生徒氏名）は、見えている字も替える
+          });
+        } else {
+          if (me.student) { S.v.seito = me.student; S.v.seitoSel = me.student; }
+          if (me.grade) S.v.gakunen = me.grade;
+        }
+        try {
+          if (OB && !DEMO) { if (Array.isArray(me.students)) OB.nokosu(OKEY, { me: me, ymSaki: res.ymSaki }); else OB.wasureru(OKEY); }
+        } catch (e) {}
       }
       say('', '', '');
+      if (old) return awaseru(old);
       if (res.open) showForm(); else showGate();
     });
   }
@@ -693,11 +756,16 @@
 
   if (!DEMO && (!LIFF || !C.API_URL)) { say('ng', '準備中です', 'この画面はまだ設定が済んでいません。'); return; }
   H.mark('この画面');
-  var oops = function () { fail({}, '読み込めませんでした'); };
+  var oops = function () { if (MAE) return say('ng', FURUI[0], FURUI[1]); fail({}, '読み込めませんでした'); };
   if (DEMO) { start().catch(oops); return; }
   liff.init({ liffId: LIFF }).then(function () {
-    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    if (!liff.isLoggedIn()) { try { if (OB) OB.wasureru(OKEY); } catch (e) {} liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 登録変更届けだけ: 前回の分を出すのは、LINE の確かめが済んで、前に覚えた人と同じ LINE と分かったときだけ。
+    // 別の人・確かめられないときは、この画面の覚えを消して、今までどおり「読み込んでいます…」のまま受け口の返事を待つ
+    var onaji = false;
+    try { var di = liff.getDecodedIDToken(); onaji = !!(OB && di && di.sub && OB.hito(di.sub)); } catch (e) { onaji = false; }
+    if (onaji) mae(); else { try { if (OB) OB.wasureru(OKEY); } catch (e) {} }
     H.mark('LINE の確かめ');
     return start().catch(oops);
   }).catch(function (e) {

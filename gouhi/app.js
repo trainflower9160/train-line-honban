@@ -10,6 +10,8 @@
     H[k] = function (a) { try { return H0[k] ? H0[k](a) : ''; } catch (e) { return ''; } };
   });
   var S = { idToken: '', busy: false, linked: 0, gakunen: '', irai: '', chigau: false, tasu: false };
+  // 版67: 前に開いたときの中身をこの端末に覚え、開いたらすぐ出す（../oboe.js。無くても今までどおり動く）
+  var OB = window.TRAIN_OBOE || null, OKEY = 'gouhi', MAE = null;
   var GRADES = ['小学４年', '小学５年', '小学６年', '中学１年', '中学２年', '中学３年'];   // 受け口 Code.gs の G_IRAI_GRADES と同じ
 
   function el(tag, attrs, text) {
@@ -212,6 +214,7 @@
       H.add('確認: 受け口 ' + H.sec(Date.now() - t1) + naka());
       if (!res.ok) { fail(res, '送れませんでした'); return; }
       S.chigau = k === 'chigau' && !!res.kaita;   // 「ちがいます」を送った直後は、塾へ知らせる欄を重ねて出さない（塾にはもう届いている）
+      try { if (OB) OB.wasureru(OKEY); } catch (e) {}   // 版67: 答えたあとは、次に開いたとき受け口の返事を待つ
       show(res);
       if (S.chigau) say('ok', '塾へお知らせしました', '塾で登録を確かめます。確かめが済むまで、しばらくお待ちください。');
       else say('', '', '');
@@ -277,16 +280,43 @@
       say('ok', '塾へ送りました', '塾で確かめたあと、このメニューから見られるようになります。');
     }).catch(function () { S.busy = false; fail({}, '送れませんでした'); draw(); });
   }
+  // 版67: 前回の分をすぐ出す（受け口の返事で差し替える）。合否が出ていた人の分だけ（確認の1枚・塾へ知らせる欄は、返事が来てから出す）
+  function mae() {
+    try {
+      MAE = OB && !DEMO ? OB.dasu(OKEY) : null;
+      var d = MAE && MAE.d;
+      if (!d || !d.known || !Array.isArray(d.students) || !d.students.length || (d.kakunin || []).length) { MAE = null; return false; }
+      show(d);
+      $('more').hidden = true; $('irCard').hidden = true;
+      say('wait', '', OB.chuu(MAE.t));
+      H.mark('前回の分');
+      return true;
+    } catch (e) { MAE = null; return false; }
+  }
+  function kesu() {
+    try { if (OB) OB.wasureru(OKEY); } catch (e) {}
+    MAE = null; $('list').textContent = '';
+    ['asof', 'foot', 'more', 'irCard', 'kkCard'].forEach(function (id) { $(id).hidden = true; });
+  }
   function load() {
     return api('gload').then(function (res) {
       H.mark('受け口' + naka()); H.show();
-      if (!res.ok) return fail(res, '読み込めませんでした');
+      if (!res.ok) {
+        if (MAE && !res.relogin) return say('ng', '新しい内容を読み込めませんでした', OB.furui(MAE.t));
+        kesu();
+        return fail(res, '読み込めませんでした');
+      }
       if (!res.known) {
+        kesu();
         say('ng', '友だち追加が必要です', '学習塾TRAIN の公式アカウントを友だち追加してから、トークのメニューから開いてください。');
         return;
       }
       say('', '', '');
       show(res);
+      try { if (OB && !DEMO) OB.nokosu(OKEY, res); } catch (e) {}
+    }).catch(function (e) {
+      if (MAE) return say('ng', '新しい内容を読み込めませんでした', OB.furui(MAE.t));
+      throw e;
     });
   }
 
@@ -314,6 +344,8 @@
   liff.init({ liffId: LIFF }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     S.idToken = liff.getIDToken();
+    // 前回の分は、LINE の確かめが済み、前に覚えた人と同じ LINE のときだけ出す（確かめの前には出さない＝共用の端末で前の人の中身を見せない）
+    try { var di = liff.getDecodedIDToken(); if (OB && di && di.sub && OB.hito(di.sub)) mae(); else kesu(); } catch (e) {}
     H.mark('LINE の確かめ');
     return load();
   }).catch(function (e) {
