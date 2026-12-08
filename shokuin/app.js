@@ -533,9 +533,10 @@
       : S.days.length > 1 ? S.days.length + '日・' + naiyou : label(S.days[0].date) + ' ' + naiyou;
   }
   // 先生のトークに1行残す（その返信として「受け付けました」が届く。通数を使わない）
+  // 12/8 版69 と同じ決め: トークには何も出さない（1行は利用者の発言なので、公式アカウントに通知と未読が出る）。
+  // いつも false を返す＝呼ぶ側は「トークに出なかった」ときの文になる。控えの部品（hikae.js）は版66 の画面と一緒に入れる
   function tell(text) {
-    if (DEMO || !liff.isInClient()) return Promise.resolve(false);
-    return liff.sendMessages([{ type: 'text', text: text }]).then(function () { return true; }, function () { return false; });
+    return Promise.resolve(false);
   }
   function send() {
     if (S.busy || !S.data) return;
