@@ -82,3 +82,14 @@ input[type=date],input[type=time]{width:100%}
 .card h2 .bd{margin:0 0 0 8px;vertical-align:2px}
 .bd.ok{background:var(--ok-soft);color:var(--ok-ink)}
 #kinmuBox .day h2+.item{border-top:0;padding-top:0}
+/* 版66 明細のダウンロード: 年を選ぶ欄は月の欄と同じ幅・保存のカードはボタンを縦に2つ（主＝年ぶん・従＝この月だけ） */
+#kmNen{width:100%}
+#kmNenBox{margin-bottom:12px}
+.kmsave .sub-btn{width:100%;margin-top:8px}
+.kmsave .note{margin-top:8px}
+/* 保存用のページ（meisai.html）: 「保存する」「開く」はリンク（<a>）なので、ボタンと同じ形にそろえる */
+.kmsave a.go,.kmsave a.sub-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.kmsave .daynote{margin-bottom:12px}
+.gensen{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gensen .nm{font-size:14px;line-height:22px;font-weight:700}
+.gensen .nm .bd{margin:0 0 0 8px}
