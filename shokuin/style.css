@@ -59,3 +59,37 @@ input[type=date],input[type=time]{width:100%}
 #mreload{width:100%}
 /* 版62: 名前の確かめの印（今日の欠席） */
 .item .ln.ns{color:var(--warn-ink);font-weight:700}
+
+/* 勤務のまとめ・給与明細（版64）: 上の切り替えは代講の画面と同じ形・数字は右にそろえる */
+#kmMode{margin-bottom:12px}
+#kmMode .opt{flex:1;font-size:16px;line-height:24px;font-weight:700;text-align:center}
+/* 12/8 見やすさの直し: 月は前後のボタンでも移れる・いちばん上の1枚は数字を1つだけ大きく（28）・日ごとは右にその日の合計、内訳は札 */
+.kmnav{display:flex;gap:8px;align-items:stretch}
+.kmnav select{flex:1;min-width:0}
+.kmnav .sub-btn{min-width:46px;min-height:46px;padding:8px}
+#kmreload{width:100%}
+.hero .lb{margin:4px 0 0}
+.herov{font-size:28px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.hero .daynote{margin-bottom:12px}
+.tot{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dayrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dsum{font-size:16px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .ln.tags{display:flex;flex-wrap:wrap;gap:4px 0}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.kv .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.kv.sum{font-weight:700}
+.kv.sum .v{font-size:16px;line-height:24px}
+.card h2 .bd{margin:0 0 0 8px;vertical-align:2px}
+.bd.ok{background:var(--ok-soft);color:var(--ok-ink)}
+#kinmuBox .day h2+.item{border-top:0;padding-top:0}
+/* 版66 明細のダウンロード: 年を選ぶ欄は月の欄と同じ幅・保存のカードはボタンを縦に2つ（主＝年ぶん・従＝この月だけ） */
+#kmNen{width:100%}
+#kmNenBox{margin-bottom:12px}
+.kmsave .sub-btn{width:100%;margin-top:8px}
+.kmsave .note{margin-top:8px}
+/* 保存用のページ（meisai.html）: 「保存する」「開く」はリンク（<a>）なので、ボタンと同じ形にそろえる */
+.kmsave a.go,.kmsave a.sub-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.kmsave .daynote{margin-bottom:12px}
+.gensen{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gensen .nm{font-size:14px;line-height:22px;font-weight:700}
+.gensen .nm .bd{margin:0 0 0 8px}

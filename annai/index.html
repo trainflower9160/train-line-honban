@@ -12,31 +12,33 @@
 </head>
 <body>
 <main>
-  <h1>時間割・年間予定表</h1>
+  <h1 id="midashi">時間割・年間予定表</h1>
+  <!-- 12/8 職員向けメニューの「年間予定表」は ?m=shokuin を付けて開く（ユーザー「年間予定表をタイトルにして、その中に冬期講習の時間割表とかはいらない」）:
+       app.js が題名を「年間予定表」にし、data-kazoku の行（時間割・冬期講習の2つ）を出さない＝年間予定表とテスト日程だけ。時間割は職員向けメニューに別のボタンがある -->
   <!-- リッチメニューの「時間割・予定表」の行き先。PDF が新しくなったら、ここの2つの URL だけを替える（メニューは作り直さなくてよい） -->
-  <a class="go" href="https://school-train.com/wp/wp-content/uploads/2026/09/6e9c599e4aa3e492438e8c14c76ccc32.pdf">
+  <a class="go" data-kazoku href="https://school-train.com/wp/wp-content/uploads/2026/09/6e9c599e4aa3e492438e8c14c76ccc32.pdf">
     <span class="go-main">時間割</span><span class="go-sub">授業の曜日と時間（PDF）</span>
   </a>
   <a class="go" href="https://school-train.com/wp/wp-content/uploads/2026/05/fedc5981c367371a9d51ccbe390714d9.pdf">
     <span class="go-main">年間予定表</span><span class="go-sub">休校日・テスト・講習の日程（PDF）</span>
   </a>
-  <!-- 冬期講習の時間割表・料金表（各種申込み・連絡事項にも同じお知らせ。講習が終わったらこの4つを消す）。
+  <!-- 冬期講習の時間割表・料金表（各種申込み・連絡事項にも同じお知らせ。講習が終わったらこの2つを消す）。
        12/8: 行き先をこのページからの相対（../koushu/）にした＝テスト用の置き場でも本番の置き場でも自分の側の PDF を開く。
-       料金表は お知らせ PDF（4ページ）の4ページ目を1ページに切り出したもの（ユーザー「冬期講習の料金表が出ない」） -->
-  <a class="go" href="../koushu/2026c-jikanwari-ryoukin-shouchuu.pdf">
+       PDF は お知らせ PDF（4ページ）の3・4ページ目＝時間割表と料金表の2ページ（ユーザー「料金表が出ない」→「時間割表と料金表をまとめていい」） -->
+  <a class="go" data-kazoku href="../koushu/2026c-jikanwari-ryoukin-shouchuu.pdf">
     <span class="go-main">冬期講習の時間割表・料金表（小・中学生）</span><span class="go-sub">12/26〜1/7 の日程と時間・講習費（PDF 2ページ）</span>
   </a>
-  <a class="go" href="../koushu/2026c-jikanwari-ryoukin-koukou.pdf">
+  <a class="go" data-kazoku href="../koushu/2026c-jikanwari-ryoukin-koukou.pdf">
     <span class="go-main">冬期講習の時間割表・料金表（高校生）</span><span class="go-sub">12/26〜1/6 の日程と時間・講習費（PDF 2ページ）</span>
   </a>
   <!-- テスト日程（12/1 ユーザー「保護者向けは6マスを変えず、時間割・予定表の中に足す」）。行き先は app.js が config.js の LIFF_ID_NITTEI から作る
        （本番へ切り替えるときは config.js だけ替えればよい）。JavaScript が動かないときは下の href のまま＝同じ画面を LIFF を通さずに開く -->
   <a class="go" id="nittei" href="../nittei/">
-    <span class="go-main">テスト日程</span><span class="go-sub">定期テスト・入試まで あと何日（お子さまの学年・学校で出ます）</span>
+    <span class="go-main">テスト日程</span><span class="go-sub" id="nittei-sub">定期テスト・入試まで あと何日（お子さまの学年・学校で出ます）</span>
   </a>
   <p class="note">開いたあとは、画面の「戻る」でこのページに戻れます。</p>
 </main>
 <script src="../config.js?v=e4d980a0"></script>
-<script src="app.js?v=b71c6830"></script>
+<script src="app.js?v=758dd5f2"></script>
 </body>
 </html>

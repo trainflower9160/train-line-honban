@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>給与明細の保存｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=6a869c32">
+<link rel="stylesheet" href="style.css?v=47b29dba">
+</head>
+<body>
+<main>
+  <!-- 給与明細の保存用ページ（12/8 版66・設計.md 3-26）。職員の画面（?p=kinmu）の「明細を保存する」が、LINE の外のブラウザでここを開く。
+       URL の # のうしろに1回きり・2分で切れる合い札が付いて届く（meisai.js がすぐ URL から消す）。合い札を受け口（smeisaiToru）に渡して PDF を受け取る。
+       この HTML・JS には名前も金額も入っていない。このページは端末（localStorage・IndexedDB）に何も覚えない -->
+  <h1><span id="title">給与明細の保存</span><small id="label" hidden></small></h1>
+  <div id="msg" class="msg wait" role="status"><span class="spin"></span>明細を用意しています…</div>
+
+  <section class="card kmsave" id="box" hidden>
+    <h2 id="fname"></h2>
+    <div class="daynote" id="finfo"></div>
+    <a class="go" id="save">保存する</a>
+    <a class="sub-btn plain" id="open" target="_blank" rel="noopener">開く</a>
+    <div class="note">控えです。保存したファイルはスマホに残ります。このページを閉じたあとは、もう一度 LINE の画面から押してください。</div>
+  </section>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が付ける。ここには手で書かない -->
+<script src="meisai.js?v=15c7ea6d"></script>
+</body>
+</html>
