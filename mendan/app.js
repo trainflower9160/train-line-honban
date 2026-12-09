@@ -105,19 +105,30 @@
     // 版77: 塾が結んだ生徒がいる家庭は、その生徒から選ぶだけ（手で書く欄は出さない）。新規の面談のときだけ、今までどおり書く
     var ko = d.me.ko || [], erabu = ko.length > 0 && S.course !== SHINKI, now = $('student').value.trim();
     var isKo = function (v) { return ko.some(function (k) { return key(k.namae) === key(v); }); };
-    if (erabu && now && !isKo(now)) { $('student').value = koPick(d.me); now = $('student').value; }   // 新規から戻したとき
+    // 版78（12/9 ユーザー「該当するものがない場合とかあったほうがよい」）: 一覧の最後に「この中にいない」。押すと手で書く欄を出す（S.hoka）
+    if (erabu && now && !isKo(now) && !S.hoka) { $('student').value = koPick(d.me); now = $('student').value; }   // 新規から戻したとき
     if (!erabu && ko.length && now && isKo(now)) { $('student').value = ''; now = ''; }                 // 新規の面談は別のお子さま
     var st = $('students');
     st.textContent = '';
-    $('student').hidden = erabu;
+    $('student').hidden = erabu && !S.hoka;
     if (erabu) {
       st.hidden = false;
       ko.forEach(function (k) {
-        var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(key(now) === key(k.namae)) }, k.namae);
+        var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(!S.hoka && key(now) === key(k.namae)) }, k.namae);
         if (k.gakunen) b.appendChild(el('small', null, k.gakunen));
-        b.onclick = function () { $('student').value = k.namae; S.touched = true; $('studentNote').textContent = ''; draw(); };
+        b.onclick = function () { S.hoka = false; $('student').value = k.namae; S.touched = true; $('studentNote').textContent = ''; draw(); };
         st.appendChild(b);
       });
+      var nb = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(!!S.hoka) }, 'この中にいない');
+      nb.onclick = function () {
+        if (S.hoka) return;
+        S.hoka = true; S.touched = true;
+        $('student').value = '';
+        $('studentNote').textContent = 'お子さまのお名前を書いてください。';
+        draw();
+        $('student').focus();
+      };
+      st.appendChild(nb);
     } else {
       // 名前が2人以上あるとき（兄弟）は、欄の上にボタンを出して選べるようにする
       var names = ko.length ? [] : (d.me.students || []);
@@ -316,6 +327,7 @@
   function bookBody() {
     var b = { date: S.date, time: S.time, course: S.course, student: $('student').value.trim(), note: $('note').value.trim() };
     if (S.course === SHINKI) b.shinki = shinkiBody();
+    else if (S.hoka) b.hoka = true;   // 版78: 一覧にいない子の名前を手で書いた
     return b;
   }
   function book() {
