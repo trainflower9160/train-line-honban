@@ -447,7 +447,7 @@
     api('kesseki', body).then(function (res) {
       S.busy = false; t2 = Date.now();
       if (!res.ok) { fail(res); draw(); return; }
-      keep({ student: body.student, grade: body.grade });
+      keep({ student: body.student, grade: body.grade, ko: keep().ko });   // 版82: 結んだ子の覚えは残す
       S.days = [newDay()]; S.blk = []; $('note').value = '';
       return tell(res.message).then(function (sent) {
         H.add('送信: 受け口 ' + H.sec(t2 - t1) + naka() + ' → トークへ ' + H.sec(Date.now() - t2));
@@ -480,6 +480,8 @@
       }
       S.data = res; S.ready = true;
       var k = keep(), n = res.me.students.length;
+      // 版82: 結んだ子をこの端末に覚える（次に開いたとき、受け口の返事を待たずにボタンを出す。LINE の確かめが済んだ端末だけ）
+      if (ONAJI) { k.ko = (res.ko || []).slice(0, 6).map(function (x) { return { namae: x.namae, grade: x.grade }; }); keep(k); }
       // 欄に入れる名前: 受け口の student（前に面談・欠席で入れた名前。無ければ名簿が1人のときその名前）。
       // 版7 までの受け口は student・kioku を返さないので、そのときは今までどおり名簿が1人ならその名前
       var pick = res.me.student != null ? res.me.student : (n === 1 ? res.me.students[0] : '');
@@ -538,8 +540,18 @@
       if (OB && di && di.sub) {
         OB.hito(di.sub); ONAJI = true;
         var k = keep();
-        if (!S.touched.student && !$('student').value && k.student) $('student').value = k.student;
-        if (!S.touched.grade && !S.grade && FORM.grades.indexOf(k.grade) >= 0) { S.grade = k.grade; draw(); }
+        if (k.ko && k.ko.length) {
+          // 版82（12/9 ユーザー「前に試しで入れた別の子の名前が出てしまっている」）: 結んだ子を覚えている端末は、前回の名前を先に入れず、
+          // 覚えた結んだ子のボタンをすぐ出す（受け口の返事が来たら load が置き換える）
+          S.data.ko = k.ko;
+          var k0 = k.ko.length === 1 ? k.ko[0] : k.ko.filter(function (x) { return nkey(x.namae) === nkey(k.student); })[0];
+          if (!S.touched.student) $('student').value = k0 ? k0.namae : '';
+          if (!S.touched.grade && k0 && FORM.grades.indexOf(k0.grade) >= 0) S.grade = k0.grade;
+          draw();
+        } else {
+          if (!S.touched.student && !$('student').value && k.student) $('student').value = k.student;
+          if (!S.touched.grade && !S.grade && FORM.grades.indexOf(k.grade) >= 0) { S.grade = k.grade; draw(); }
+        }
       }
     } catch (e) {}
     H.mark('LINE の確かめ');
