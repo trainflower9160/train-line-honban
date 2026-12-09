@@ -14,7 +14,7 @@
 </head>
 <body>
 <main>
-  <!-- 職員だけが開ける画面。?p=daikou（代講・遅刻の連絡）・kyou（今日の欠席）・jikanwari（講師の時間割）・manual（講師マニュアル）・jugyou（今週と来週の授業）・mendan（面談の受付。面談の受付の担当だけ）・kinmu（勤務のまとめ・給与明細。氏名を結んだ人だけ）で出すものを替える。
+  <!-- 職員だけが開ける画面。?p=daikou（代講・遅刻の連絡）・kyou（今日の欠席）・jikanwari（時間割）・manual（講師マニュアル）・jugyou（今週と来週の授業）・mendan（面談の受付。面談の受付の担当だけ）・kinmu（勤務のまとめ・給与明細。氏名を結んだ人だけ）で出すものを替える。
        中身はどれも、受け口が職員の LINE だと確かめてから返す（この HTML・JS には名前も資料も入っていない） -->
   <h1><span id="title">職員メニュー</span><small id="label" hidden></small></h1>
   <div id="msg" class="msg wait" role="status"><span class="spin"></span>読み込んでいます…</div>
@@ -136,6 +136,6 @@
 <script src="../hikae.js?v=2636b5a5"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が中身から作って付ける。ここには手で書かない（index.html だけ新しく app.js が古い写しのまま残ると、無い欄を探して送れなくなる。12/1） -->
-<script src="app.js?v=95a27651"></script>
+<script src="app.js?v=6a59a0a2"></script>
 </body>
 </html>

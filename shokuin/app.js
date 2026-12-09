@@ -9,7 +9,8 @@
     return m ? decodeURIComponent(m[1] || '') : '';
   }
   var DEMO = Q.has('demo'), DEMO_KIND = Q.get('demo') || '';
-  var VIEWS = { daikou: '代講・遅刻・早退の連絡', kyou: '今日の欠席・遅刻・早退', jikanwari: '講師の時間割', manual: '講師マニュアル',
+  // 12/9 ユーザー: 見出し「講師の時間割」→「時間割」（メニュー案K27 と同じ字）。受け口の S_KINDS の名前は「講師の時間割」のまま＝準備中の字も VIEWS を先に
+  var VIEWS = { daikou: '代講・遅刻・早退の連絡', kyou: '今日の欠席・遅刻・早退', jikanwari: '時間割', manual: '講師マニュアル',
                 jugyou: '今週と来週の授業', mendan: '面談の受付', kinmu: '給与明細・勤務のまとめ' };
   var P = VIEWS[param('p')] ? param('p') : 'daikou';
   var $ = function (id) { return document.getElementById(id); };
@@ -833,7 +834,7 @@
         box.appendChild(card);
       });
     });
-    $('jugyouNote').textContent = '通常授業の時間割と代講表の写しです（30分おきに作り直します）。講習・特訓の授業は入っていません。講習の割り当ては「講師の時間割」で見られます。';
+    $('jugyouNote').textContent = '通常授業の時間割と代講表の写しです（30分おきに作り直します）。講習・特訓の授業は入っていません。講習の割り当ては「時間割」で見られます。';
     $('jugyouBox').hidden = false;
   }
   // 版67: 前回の分をすぐ出す（受け口の返事で差し替える）。呼ぶのは、LINE の確かめが済んで、前に覚えた人と同じ LINE と分かったあとだけ。
@@ -1232,7 +1233,7 @@
       if (!res.pages) {
         $('shiryouBox').hidden = true;
         store('readwrite').then(function (s) { if (s) s.clear(); }).catch(function () {});   // 載っていない＝覚えたページも捨てる
-        say('ng', 'まだ載っていません', '「' + (res.name || VIEWS[P]) + '」は準備中です。');
+        say('ng', 'まだ載っていません', '「' + (VIEWS[P] || res.name) + '」は準備中です。');
         return;
       }
       say('', '', '');
