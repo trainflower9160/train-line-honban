@@ -185,6 +185,9 @@
                 students: Q.get('demo') === 'kara' ? [] : Q.get('demo') === 'kyoudai' ? ['山田 太郎', '山田 花子'] : ['山田 太郎'] },
           // 版80: 塾が入れた名前（送る前の名前の確かめ）。見本は選べる名前と同じ
           meibo: Q.get('demo') === 'kara' ? [] : /^(kyoudai|zenkai)$/.test(Q.get('demo') || '') ? ['山田 太郎', '山田 花子'] : ['山田 太郎'],
+          // 版81: ?demo=ko＝結んだ生徒が1人（台帳の C列は空）／ ?demo=ko2＝結んだ兄弟2人
+          ko: Q.get('demo') === 'ko' ? [{ namae: '山田 太郎', grade: '中学２年' }]
+            : Q.get('demo') === 'ko2' ? [{ namae: '山田 太郎', grade: '中学２年' }, { namae: '山田 花子', grade: '小学５年' }] : [],
           // ?demo=ichinichi＝受け口が版22 のまま（1回に1日）のときの形
           form: Q.get('demo') === 'ichinichi' ? Object.assign({}, FORM, { maxDays: 0 }) : FORM,
           range: { today: today, min: plus(today, -7), max: plus(today, 90) }
@@ -298,10 +301,35 @@
     var d = S.data, f = d.form, r = d.range, max = maxDays();
     $('formCard').hidden = false; $('restCard').hidden = false;
 
-    var st = $('students');
-    st.hidden = d.me.students.length < 2;
-    chips(st, d.me.students, function (v) { return $('student').value.trim() === v; },
-      function (v) { $('student').value = v; S.touched.student = 1; kyAsk(); });
+    var st = $('students'), ko = d.ko || [];
+    // 版81（12/9 面談の画面と同じ形）: 塾が結んだ生徒がいる家庭は、その生徒のボタン（1人でも出す）＋「この中にいない」。
+    // ボタンを押すと名前と学年を入れる。「この中にいない」を押したときだけ手で書く欄を出す（S.hoka）
+    $('student').hidden = ko.length > 0 && !S.hoka;
+    if (ko.length) {
+      var now = nkey($('student').value);
+      st.hidden = false; st.textContent = '';
+      ko.forEach(function (k) {
+        var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(!S.hoka && now === nkey(k.namae)) }, k.namae);
+        b.onclick = function () {
+          S.hoka = false; $('student').value = k.namae; S.touched.student = 1; $('studentNote').textContent = '';
+          if (k.grade && f.grades.indexOf(k.grade) >= 0) { S.grade = k.grade; S.touched.grade = 1; trim(); }
+          $('nameCheck').hidden = true; kyAsk(); draw();
+        };
+        st.appendChild(b);
+      });
+      var nb = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(!!S.hoka) }, 'この中にいない');
+      nb.onclick = function () {
+        if (S.hoka) return;
+        S.hoka = true; S.touched.student = 1; $('student').value = ''; S.grade = '';   // 学年はボタンの子のものなので空に戻す
+        $('studentNote').textContent = 'お子様のお名前を書いて、学年を選んでください。';
+        $('nameCheck').hidden = true; kyAsk(true); draw(); $('student').focus();
+      };
+      st.appendChild(nb);
+    } else {
+      st.hidden = d.me.students.length < 2;
+      chips(st, d.me.students, function (v) { return $('student').value.trim() === v; },
+        function (v) { $('student').value = v; S.touched.student = 1; kyAsk(); });
+    }
 
     chips($('grades'), f.grades, function (v) { return S.grade === v; }, function (v) { S.grade = v; S.touched.grade = 1; trim(); });
 
@@ -455,7 +483,17 @@
       // 欄に入れる名前: 受け口の student（前に面談・欠席で入れた名前。無ければ名簿が1人のときその名前）。
       // 版7 までの受け口は student・kioku を返さないので、そのときは今までどおり名簿が1人ならその名前
       var pick = res.me.student != null ? res.me.student : (n === 1 ? res.me.students[0] : '');
-      if (!S.touched.student) {
+      // 版81: 結んだ生徒がいれば、その中から入れる（1人ならその子・兄弟は前回の名前が結んだ子のときだけ）。学年もその子の学年
+      var ko = res.ko || [], kp = null;
+      if (ko.length) {
+        kp = ko.length === 1 ? ko[0] : ko.filter(function (x) { return nkey(x.namae) === nkey(pick); })[0] || null;
+        if (!S.touched.student) {
+          $('student').value = kp ? kp.namae : '';
+          $('studentNote').textContent = kp ? '' : 'お名前を選んでください。';
+        }
+        else if ($('student').value.trim() && !ko.some(function (x) { return nkey(x.namae) === nkey($('student').value); })) S.hoka = true;   // 読み込みの前に書いた名前は欄ごと残す
+        if (!S.touched.grade && kp && res.form.grades.indexOf(kp.grade) >= 0) { S.grade = kp.grade; S.touched.grade = 1; }
+      } else if (!S.touched.student) {
         $('student').value = pick || (n ? '' : (k.student || ''));
         $('studentNote').textContent = !pick ? ''
           : res.me.kioku ? '前回のお名前を入れました。' + (n > 1 ? 'ほかのお子様のときは、上から選ぶか書き換えてください。' : 'ご兄弟のときは書き換えてください。')
