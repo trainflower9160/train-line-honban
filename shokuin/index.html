@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
 <title>職員メニュー｜学習塾TRAIN</title>
 <link rel="stylesheet" href="../mendan/style.css?v=acc15cde">
-<link rel="stylesheet" href="style.css?v=a6c2df3c">
+<link rel="stylesheet" href="style.css?v=7c2a644e">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 </head>
@@ -55,8 +55,16 @@
     </div>
   </section>
   <section class="card">
+    <!-- 版79（12/9）: 理由は選ぶ（受け口が form.riyuu を返すときだけ出す。「その他」は書く欄が出て、書くのが要る）。下の欄は申し送り事項（任意）。
+         受け口が form.riyuu を返さない（版78 まで）ときは、下の欄だけ＝「理由・申し送り事項」（app.js の riyuuList） -->
+    <div class="f" id="riyuuBox" hidden>
+      <span class="lb" id="riyuuLb">理由</span>
+      <div class="opts" id="riyuuOpts" role="group" aria-labelledby="riyuuLb"></div>
+      <input type="text" id="sonota" maxlength="100" autocomplete="off" placeholder="理由を書いてください" aria-label="理由（その他）" hidden>
+      <div class="note" id="riyuuNote"></div>
+    </div>
     <div class="f">
-      <label class="lb" for="reason">理由・申し送り事項</label>
+      <label class="lb" for="reason" id="reasonLb">理由・申し送り事項</label>
       <textarea id="reason" maxlength="200"></textarea>
       <div class="note" id="reasonNote">代講する先生に伝えたいことがあれば書いてください。</div>
     </div>
@@ -128,6 +136,6 @@
 <script src="../hikae.js?v=2636b5a5"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が中身から作って付ける。ここには手で書かない（index.html だけ新しく app.js が古い写しのまま残ると、無い欄を探して送れなくなる。12/1） -->
-<script src="app.js?v=a9b04a81"></script>
+<script src="app.js?v=95a27651"></script>
 </body>
 </html>

@@ -29,6 +29,11 @@
       <input type="text" id="student" maxlength="40" autocomplete="off">
       <div class="note" id="studentNote"></div>
     </div>
+    <!-- 版79（12/9）: 「この中にいない」を押して名前を書くときは学年も選ぶ（新規の面談の学年と同じ選択肢・要る。app.js の drawHoka） -->
+    <div class="f" id="hokaBox" hidden>
+      <span class="lb" id="hokaLb">お子さまの学年</span>
+      <div class="opts" id="hokaGakunen" role="group" aria-labelledby="hokaLb"></div>
+    </div>
     <div class="f">
       <span class="lb">面談の種類</span>
       <div class="opts" id="courses"></div>
@@ -78,6 +83,6 @@
 <script src="../oboe.js?v=5ce7924c"></script>
 <script src="../hikae.js?v=2636b5a5"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="app.js?v=4458c0e1"></script>
+<script src="app.js?v=2a3f5f0a"></script>
 </body>
 </html>

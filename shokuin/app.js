@@ -22,7 +22,7 @@
   var SOUJI = '掃除', SOUJI_OPT = { text: SOUJI };   // 掃除の当番を代わってほしい日に押すボタン（12/1。授業の並びの終わりに出す）
   // 遅刻の連絡（12/2 版35）: mode＝上の切り替え（daikou／chikoku）・late＝遅刻の欄（1回＝1日）
   function newLate() { return { date: '', time: '', koma: {}, tegaki: '' }; }
-  var S = { idToken: '', data: null, days: [newDay()], blk: [], busy: false, mode: 'daikou', late: newLate(),
+  var S = { idToken: '', data: null, days: [newDay()], blk: [], busy: false, mode: 'daikou', late: newLate(), riyuu: '',
             pages: 0, page: 1, cache: {}, loading: 0, req: {} };
 
   function el(tag, attrs, text) {
@@ -149,7 +149,9 @@
           ok: true, staff: true, me: { name: '見本' },
           tantou: nashi ? {} : { '月': ['中２数学', '高１数学'].concat(Q.get('han') === '2' ? ['足した講座'] : []), '火': ['中３数学Ｒ'], '水': ['中１数学', '高２数学', '中２見本　数'],
                                  '木': ['中３数学Ｔ'], '金': ['中１英語'], '土': ['中３理科Ｔ', '中３理科Ｒ'] },
-          asof: '時点 見本', form: { maxKoma: 8, maxDays: DEMO_KIND === 'ichinichi' ? 0 : 7, souji: DEMO_KIND !== 'ichinichi', riyuuMax: DEMO_KIND === 'ichinichi' ? 0 : 500, chikoku: DEMO_KIND !== 'ichinichi', soutai: DEMO_KIND !== 'ichinichi' && DEMO_KIND !== 'chikoku' },
+          asof: '時点 見本', form: { maxKoma: 8, maxDays: DEMO_KIND === 'ichinichi' ? 0 : 7, souji: DEMO_KIND !== 'ichinichi', riyuuMax: DEMO_KIND === 'ichinichi' ? 0 : 500, chikoku: DEMO_KIND !== 'ichinichi', soutai: DEMO_KIND !== 'ichinichi' && DEMO_KIND !== 'chikoku',
+                  riyuu: DEMO_KIND === 'ichinichi' || DEMO_KIND === 'chikoku' ? undefined : ['学業', '就職活動', '私用', '体調不良', 'その他'],
+                  riyuuOkure: DEMO_KIND === 'ichinichi' || DEMO_KIND === 'chikoku' ? undefined : ['学業', '就職活動', '私用', '体調不良', '交通機関の遅れ', 'その他'], sonotaMax: 100 },
           range: { today: today, min: today, max: plus(today, 90) },
           // 12/3 有給の見本（?yukyu=0＝残0の人＝欄が出ない・?yukyu=1＝残1日）。2日は30日後に失効・残りは300日後
           yukyu: Q.get('yukyu') === '0' || DEMO_KIND === 'ichinichi' ? null : Q.get('yukyu') === '1'
@@ -158,9 +160,10 @@
         });
         if (action === 'daikou' && (d.kind === 'chikoku' || d.kind === 'soutai')) {   // ?demo=chikoku＝早退を受けない前の受け口（版37 まで）
           var so = d.kind === 'soutai';
+          var ryd = d.riyuu ? '／理由: ' + (d.riyuu === 'その他' ? 'その他：' + d.sonota : d.riyuu) : '';   // 版79（受け口の message と同じ形）
           var L = d.late || {}, cl = (L.koma || []).concat(L.tegaki ? [L.tegaki] : []), ts = String(L.time || '').replace(/^0/, '') + (so ? 'ごろ抜ける' : 'ごろ着');
           return ok({ ok: true, id: 'D0001', kind: d.kind, date: L.date, label: label(L.date), time: L.time, koma: cl, shirase: 1,
-                      message: '【' + (so ? '早退' : '遅刻') + 'の連絡】' + label(L.date) + ' ' + ts + (cl.length ? ' ' + cl.join('・') : '') + '（見本）' });
+                      message: '【' + (so ? '早退' : '遅刻') + 'の連絡】' + label(L.date) + ' ' + ts + (cl.length ? ' ' + cl.join('・') : '') + '（見本）' + ryd });
         }
         if (action === 'daikou') {
           var ds = (d.days || [{ date: d.date, koma: d.koma, tegaki: d.tegaki }]).map(function (x) {
@@ -168,12 +171,13 @@
                      koma: (x.koma || []).concat(x.tegaki ? [x.tegaki] : []).concat(x.souji === true ? [SOUJI] : []) };
           }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
           demo.last = d;   // 試験で送った中身を見る
+          var ry2 = d.riyuu ? '／理由: ' + (d.riyuu === 'その他' ? 'その他：' + d.sonota : d.riyuu) : '';
           return ok({ ok: true, id: 'D0001', date: ds[0].date, days: ds, shirase: 1,
                       souji: ds.filter(function (x) { return x.souji; }).length,
                       yukyu: ds.filter(function (x) { return x.yukyu; }).length,
                       label: ds.map(function (x) { return x.label; }).join('・'),
                       koma: ds.reduce(function (a, x) { return a.concat(x.koma); }, []),
-                      message: '【代講のお願い】' + ds.map(function (x) { return x.label + ' ' + (x.koma.length ? x.koma.join('・') + (x.yukyu ? '（有給）' : '') : '有給'); }).join('／') + '（見本）' });
+                      message: '【代講のお願い】' + ds.map(function (x) { return x.label + ' ' + (x.koma.length ? x.koma.join('・') + (x.yukyu ? '（有給）' : '') : '有給'); }).join('／') + '（見本）' + ry2 });
         }
         if (action === 'skyou') return ok({
           ok: true, staff: true, asof: '10:00',
@@ -364,6 +368,19 @@
     day.yukyu = true; ykZenbu(day);
   }
   function ykAll() { return S.days.length > 0 && S.days.every(hasYukyu); }
+  // 版79（12/9 ユーザー）: いちばん近い失効を1行（「1/8に2日が失効」）。今日使える付与（付与日 <= 今日 < 失効日）に、受付済みの日と
+  // この画面で「有給を使う」にした日を割り当てたあと（ykLeft と同じ割り当て）に残る分のうち、失効日のいちばん早いもの。残が無ければ空
+  function ykShikkou() {
+    if (!yk()) return '';
+    var today = S.data.range.today, to = '', n = 0;
+    var ds = S.days.filter(function (x) { return hasYukyu(x) && x.date; }).map(function (x) { return x.date; });
+    ykWari(ykPending().concat(ds)).g.forEach(function (g) {
+      if (g.n < 1 || !(g.from <= today && today < g.to)) return;
+      if (!to || g.to < to) { to = g.to; n = g.n; } else if (g.to === to) n += g.n;
+    });
+    var p = to.split('-');
+    return to ? (+p[1]) + '/' + (+p[2]) + 'に' + n + '日が失効' : '';
+  }
   function komaN(day) { return picked(day).length + (day.tegaki.trim() ? 1 : 0); }
   // 掃除（12/1）: 受け口が form.souji を返すときだけ「掃除」のボタンを出す（前の受け口は souji を読まずに捨てるので、出さない）
   function canSouji() { return !!(S.data.form || {}).souji; }
@@ -382,8 +399,56 @@
       if (hasYukyu(d) && ykNG() === d.date) return at + '有給が残っていません';
       if (!itemN(d) && !hasYukyu(d)) return at + (canSouji() ? '授業か掃除を選んでください' : '授業を選んでください');
     }
-    if (!$('reason').value.trim() && !ykAll()) return '理由・申し送り事項を書いてください';   // 有給の日だけなら理由はいらない
+    // 有給の日だけなら理由はいらない。版79: 受け口が form.riyuu を返すときは理由を選ぶ（申し送り事項は任意）
+    if (riyuuList()) { var rt = riyuuTarinai(ykAll()); if (rt) return rt; }
+    else if (!$('reason').value.trim() && !ykAll()) return '理由・申し送り事項を書いてください';
     return '';
+  }
+  // ---- 理由（版79・12/9 ユーザー「理由を選ぶ形に。申し送り事項は別の欄」）----
+  // 受け口が form.riyuu（選択肢）を返すときだけ理由のボタンを出す。「その他」を選ぶと書く欄が出て、書くのが要る。下の欄は申し送り事項（任意）。
+  // 代講も遅刻・早退も理由は要る（有給の日だけのお願いは要らない）。版78 までの受け口（form.riyuu なし）は今までどおり下の欄だけ＝「理由・申し送り事項」
+  var SONOTA = 'その他';
+  // 遅刻・早退は form.riyuuOkure（「交通機関の遅れ」が入る）・代講は form.riyuu（並びは受け口のまま）
+  function riyuuList() {
+    var f = (S.data && S.data.form) || {}, r = isLate() && Array.isArray(f.riyuuOkure) ? f.riyuuOkure : f.riyuu;
+    return Array.isArray(f.riyuu) && f.riyuu.length && Array.isArray(r) && r.length ? r : null;
+  }
+  function riyuuTarinai(iranai) {
+    var R = riyuuList();
+    if (!R) return '';
+    if (!S.riyuu || R.indexOf(S.riyuu) < 0) return iranai ? '' : '理由を選んでください';
+    if (S.riyuu === SONOTA && !$('sonota').value.trim()) return '「その他」の理由を書いてください';
+    return '';
+  }
+  function riyuuBody(body) {
+    if (!riyuuList()) { body.reason = $('reason').value.trim(); return body; }   // 版78 までの受け口
+    body.riyuu = S.riyuu || '';
+    body.sonota = S.riyuu === SONOTA ? $('sonota').value.trim() : '';
+    body.okuri = $('reason').value.trim();
+    return body;
+  }
+  function riyuuKesu() { S.riyuu = ''; $('sonota').value = ''; $('reason').value = ''; }
+  function drawRiyuu(late) {
+    var R = riyuuList(), all = !late && ykAll();
+    $('riyuuBox').hidden = !R;
+    $('reasonLb').textContent = R ? '申し送り事項（任意）' : '理由・申し送り事項';
+    if (R) {
+      if (S.riyuu && R.indexOf(S.riyuu) < 0) S.riyuu = '';
+      chips($('riyuuOpts'), R, function (v) { return S.riyuu === v; }, function (v) {
+        if (S.busy) return;
+        S.riyuu = v;
+        if (v === SONOTA) setTimeout(function () { $('sonota').focus(); }, 0);
+      });
+      $('sonota').hidden = S.riyuu !== SONOTA;
+      $('riyuuNote').textContent = all ? '有給の日だけのお願いは、理由を選ばなくても送れます。'
+        : S.riyuu === SONOTA ? '「その他」を選んだときは、理由を書いてください。' : '';
+      $('reasonNote').textContent = late ? '塾に伝えたいことがあれば書いてください（無くても送れます）。'
+        : '代講する先生に伝えたいことがあれば書いてください（無くても送れます）。';
+    } else {
+      $('reasonNote').textContent = late ? KW().word + 'の理由や申し送り事項などあれば記入してください。'
+        : all ? '有給の日は理由はいりません。代講する先生に伝えたいことがあれば書いてください。'
+        : '代講する先生に伝えたいことがあれば書いてください。';
+    }
   }
   // ---- 遅刻の連絡（12/2 版35。受け口が form.chikoku を返すときだけ、上に「代講をお願いする／遅刻を知らせる」の切り替えを出す） ----
   // 版38（12/2 ユーザー「早退のパターンもいるよね」→「上に3つ並べる」）: 受け口が form.soutai を返すときだけ3つ目「早退を知らせる」を出す。
@@ -408,8 +473,8 @@
     if (!L.date) return KW().hi + 'を選んでください';
     if (L.date < r.min || L.date > r.max) return 'この日付は選べません';
     if (!/^\d{2}:\d{2}$/.test(L.time)) return KW().mikomi + 'の時刻を入れてください';
-    // 版37〜（12/2 ユーザー）: 遅刻の理由・申し送り事項は無くても送れる（代講のお願いは今までどおり要る）
-    return '';
+    // 版37〜78（12/2 ユーザー）: 遅刻の理由・申し送り事項は無くても送れた。版79（12/9 ユーザー）: 理由を選ぶのは要る（申し送り事項は任意のまま）
+    return riyuuTarinai(false);
   }
   function drawMode() {
     var can = canChikoku();
@@ -425,8 +490,7 @@
     });
     var late = isLate();
     $('daikouForm').hidden = late; $('lateCard').hidden = !late;
-    $('reasonNote').textContent = late ? KW().word + 'の理由や申し送り事項などあれば記入してください。'
-      : '代講する先生に伝えたいことがあれば書いてください。';
+    drawRiyuu(late);
     return late;
   }
   function drawLate() {
@@ -463,6 +527,7 @@
         w.appendChild(el('span', { 'class': 'lb' }, 'お願いする人'));
         w.appendChild(el('div', { 'class': 'who' }, S.data.me.name + ' 先生'));
         if (yk()) w.appendChild(el('div', { 'class': 'note', id: 'ykSum' }, '有給の残り ' + yk().nokori + '日'));   // 12/3 残が0の人には出さない
+        if (yk()) w.appendChild(el('div', { 'class': 'note', id: 'ykShikkou' }, ykShikkou()));                    // 版79: いちばん近い失効
         card.appendChild(w);
       }
       hd.appendChild(el('label', { 'class': 'lb', 'for': 'date' + i }, '代講してほしい日' + (many ? '（' + (i + 1) + '日目）' : '')));
@@ -544,12 +609,12 @@
     });
     if ($('ykSum') && yk()) $('ykSum').textContent = '有給の残り ' + yk().nokori + '日' +
       (S.days.some(hasYukyu) ? '（このお願いで ' + S.days.filter(hasYukyu).length + '日使う）' : '');
-    $('reasonNote').textContent = ykAll() ? '有給の日は理由はいりません。代講する先生に伝えたいことがあれば書いてください。'
-      : '代講する先生に伝えたいことがあれば書いてください。';
+    if ($('ykShikkou') && yk()) { $('ykShikkou').textContent = ykShikkou(); $('ykShikkou').hidden = !ykShikkou(); }
+    drawRiyuu(false);   // 有給の日を選び直したとき（理由がいるか）
     $('addBox').hidden = max < 2;
     $('addDay').disabled = S.busy || S.days.length >= max;
     $('addNote').textContent = S.days.length >= max ? '1回に送れるのは ' + max + ' 日までです。'
-      : '別の日もいっしょにお願いできます（1回に ' + max + ' 日まで）。理由・申し送り事項は、全部の日で同じものを送ります。';
+      : '別の日もいっしょにお願いできます（1回に ' + max + ' 日まで）。理由と申し送り事項は、全部の日で同じものを送ります。';
 
     drawGo();
   }
@@ -586,7 +651,7 @@
       if (hasYukyu(x)) o.yukyu = true;   // 12/3 有給（受け口が残とその日の担当を確かめ直す）
       return o;
     });
-    var body = { days: days, reason: $('reason').value.trim() };   // 理由・申し送り事項は1つの欄（12/1 版26）
+    var body = riyuuBody({ days: days });   // 版79: 理由（riyuu・sonota）と申し送り事項（okuri）。版78 までの受け口には reason だけ
     // 1日だけのときは前の形（date・koma・tegaki）も付ける＝受け口が版14 のままでも通る
     if (days.length === 1) { body.date = days[0].date; body.koma = days[0].koma; body.tegaki = days[0].tegaki; }
     S.busy = true; drawDaikou();
@@ -594,7 +659,7 @@
     api('daikou', body).then(function (res) {
       S.busy = false; t2 = Date.now();
       if (!res.ok) { fail(res); if (res.staff !== false) drawDaikou(); return; }
-      S.days = [newDay()]; S.blk = []; $('reason').value = '';
+      S.days = [newDay()]; S.blk = []; riyuuKesu();
       return tell(res.message).then(function (sent) {
         var nd = (res.days || []).length || 1, rs = +res.souji || 0, ry = +res.yukyu || 0, w2 = what(res.koma.length - rs, rs);
         H.add('送信: 受け口 ' + H.sec(t2 - t1) + naka() + ' → トークへ ' + H.sec(Date.now() - t2));
@@ -615,14 +680,14 @@
   // 遅刻・早退の連絡を送る（依頼は daikou のまま・kind＝chikoku／soutai。受け口の版35〜・早退は版38〜）
   function sendLate() {
     var K = KW();
-    var body = { kind: S.mode === 'soutai' ? 'soutai' : 'chikoku', reason: $('reason').value.trim(),
-                 late: { date: S.late.date, time: S.late.time, koma: latePicked(), tegaki: S.late.tegaki.trim() } };
+    var body = riyuuBody({ kind: S.mode === 'soutai' ? 'soutai' : 'chikoku',
+                           late: { date: S.late.date, time: S.late.time, koma: latePicked(), tegaki: S.late.tegaki.trim() } });
     S.busy = true; drawDaikou();
     var t1 = Date.now(), t2;
     api('daikou', body).then(function (res) {
       S.busy = false; t2 = Date.now();
       if (!res.ok) { fail(res); if (res.staff !== false) drawDaikou(); return; }
-      S.late = newLate(); S.late.date = S.data.range.today; $('reason').value = '';
+      S.late = newLate(); S.late.date = S.data.range.today; riyuuKesu();
       return tell(res.message).then(function (sent) {
         H.add('送信: 受け口 ' + H.sec(t2 - t1) + naka() + ' → トークへ ' + H.sec(Date.now() - t2));
         say('ok', res.label + ' ' + tsuku(res.time) + K.sent + 'を送りました（受付番号 ' + res.id + '）',
@@ -634,6 +699,7 @@
   function useData(res) {
     S.data = res;
     $('reason').maxLength = +(res.form || {}).riyuuMax || 200;   // 前の受け口（版25 まで）は200字で切るので、欄もそこまで
+    $('sonota').maxLength = +(res.form || {}).sonotaMax || 100;   // 版79: 「その他」の理由
   }
   function startDaikou() {
     // 前回の分があれば、受け口の返事を待たずに欄を出す（日付の幅は今日から数え直す）。返事が来たら中身だけ替える（選んだ日・書いた字はそのまま）
@@ -1330,7 +1396,7 @@
     try { send(); } catch (e) { S.busy = false; say('ng', '送れませんでした', 'この画面を閉じて、メニューからもう一度開いてください。'); }
   };
   // 字を打つ・確定する・欄を離れる、のどれでもボタンを描き直す（日本語の入力は確定まで input が来ない端末がある）
-  ['input', 'change', 'compositionend', 'keyup', 'blur'].forEach(function (ev) { $('reason').addEventListener(ev, drawGo); });
+  ['input', 'change', 'compositionend', 'keyup', 'blur'].forEach(function (ev) { $('reason').addEventListener(ev, drawGo); $('sonota').addEventListener(ev, drawGo); });
   // 遅刻の欄: 日付は欄ごと描き直す（担当が替わる）。時刻・手書きは打っている途中で描き直さず、送るボタンだけ
   $('lateDate').onchange = function () { if (!S.data) return; setLateDate($('lateDate').value); drawDaikou(); };
   ['input', 'change', 'blur'].forEach(function (ev) {

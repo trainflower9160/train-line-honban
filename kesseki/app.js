@@ -183,6 +183,8 @@
             ? { name: 'やまだ', known: true, grade: '', students: ['山田 太郎', '山田 花子'], student: '山田 花子', kioku: true }
             : { name: 'やまだ', known: true, grade: Q.get('demo') === 'kyoudai' ? '' : '中学３年',
                 students: Q.get('demo') === 'kara' ? [] : Q.get('demo') === 'kyoudai' ? ['山田 太郎', '山田 花子'] : ['山田 太郎'] },
+          // 版80: 塾が入れた名前（送る前の名前の確かめ）。見本は選べる名前と同じ
+          meibo: Q.get('demo') === 'kara' ? [] : /^(kyoudai|zenkai)$/.test(Q.get('demo') || '') ? ['山田 太郎', '山田 花子'] : ['山田 太郎'],
           // ?demo=ichinichi＝受け口が版22 のまま（1回に1日）のときの形
           form: Q.get('demo') === 'ichinichi' ? Object.assign({}, FORM, { maxDays: 0 }) : FORM,
           range: { today: today, min: plus(today, -7), max: plus(today, 90) }
@@ -378,8 +380,24 @@
     try { if (window.TRAIN_HIKAE) window.TRAIN_HIKAE.nokosu(text, DEMO); } catch (e) {}
     return Promise.resolve(false);
   }
+  // 版80（12/9 「まい」が予測変換で「マイナンバー」になったまま届いた）: 送る前に、欄の名前が塾の名前（台帳の C列＝me.meibo）の
+  // どれとも合わなければ止めて、名前のボタンと「このお名前のまま送る」を出す。塾の名前が無い人・確かめた名前は止めない
+  function nameCheck() {
+    var meibo = (S.data && S.data.meibo) || [], nk = nkey($('student').value);
+    if (!meibo.length || S.nck === nk || meibo.some(function (n) { return nkey(n) === nk; })) return true;
+    $('nameCheckText').textContent = '「' + $('student').value.trim() + '」は、塾にご登録のお名前と違います。'
+      + 'お子様のお名前を選ぶか、このままでよければ下のボタンを押してください。';
+    chips($('nameCheckOpts'), meibo, function () { return false; }, function (v) {
+      $('student').value = v; S.touched.student = 1; $('nameCheck').hidden = true; kyAsk();
+    });
+    $('nameCheck').hidden = false;
+    try { $('nameCheck').scrollIntoView({ block: 'center' }); } catch (e) {}
+    return false;
+  }
   function send() {
     if (S.busy || !S.ready || missing()) return;
+    if (!nameCheck()) return;
+    $('nameCheck').hidden = true;
     var body = {
       student: $('student').value.trim(), grade: S.grade,
       days: S.days.map(function (day) {
@@ -457,7 +475,8 @@
   }
 
   $('go').onclick = send;
-  $('student').oninput = function () { S.touched.student = 1; kyAsk(true); if (S.data) draw(); };
+  $('nameCheckGo').onclick = function () { S.nck = nkey($('student').value); send(); };
+  $('student').oninput = function () { S.touched.student = 1; $('nameCheck').hidden = true; kyAsk(true); if (S.data) draw(); };
   $('detail').oninput = function () { if (S.data) draw(); };
   $('addDay').onclick = function () {
     if (S.busy || !S.data || S.days.length >= maxDays()) return;

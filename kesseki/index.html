@@ -49,6 +49,11 @@
       <label class="lb" for="note">その他伝達事項など（空欄でもかまいません）</label>
       <textarea id="note" maxlength="500"></textarea>
     </div>
+    <div class="f" id="nameCheck" hidden>
+      <div class="msg ng" role="alert"><b>お名前をお確かめください</b><span id="nameCheckText"></span></div>
+      <div class="opts gap" id="nameCheckOpts"></div>
+      <button type="button" class="sub-btn plain" id="nameCheckGo">このお名前のまま送る</button>
+    </div>
     <div class="f">
       <button class="go" id="go" disabled>入力を確かめてください</button>
       <div class="note" id="goNote"></div>
@@ -61,6 +66,6 @@
 <script src="../hikae.js?v=2636b5a5"></script>
 <script src="../oboe.js?v=5ce7924c"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="app.js?v=1faa6124"></script>
+<script src="app.js?v=08f084fc"></script>
 </body>
 </html>

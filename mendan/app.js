@@ -11,7 +11,7 @@
   });
   // 欄は受け口の返事（名前・面談の種類・空き枠）が来てから、そろえて出す。それまでは「読み込んでいます…」だけ（11/30。前は欄を先に出して、名前と空き枠があとから入っていた）
   // touched＝名前の欄を利用者が自分で入れた（送信のあとの読み直しで上書きしない）。dropped＝種類を替えたせいで外した枠の知らせ
-  var S = { idToken: '', data: null, touched: false, course: '', date: '', time: '', busy: false, dropped: '', gakunen: '', gakkou: '' };
+  var S = { idToken: '', data: null, touched: false, course: '', date: '', time: '', busy: false, dropped: '', gakunen: '', gakkou: '', hokaGakunen: '' };
   // 版67: 前に開いたときの中身（名前・種類・空き枠・自分の予約）をこの端末に覚え、開いたらすぐ出す（../oboe.js）。
   // S.furui＝いま出しているのは前回の分（受け口の返事が来るまで、予約と取り消しは押せない）
   var OB = window.TRAIN_OBOE || null, OKEY = 'mendan', MAE = null;
@@ -111,6 +111,7 @@
     var st = $('students');
     st.textContent = '';
     $('student').hidden = erabu && !S.hoka;
+    drawHoka(erabu && !!S.hoka);
     if (erabu) {
       st.hidden = false;
       ko.forEach(function (k) {
@@ -202,6 +203,20 @@
       x.onclick = function () { cancel(r); };
       row.appendChild(left); row.appendChild(x);
       m.appendChild(row);
+    });
+  }
+
+  // 版79（12/9 ユーザー）: 「この中にいない」で名前を書くときは学年も選ぶ（新規の面談の学年と同じ GRADES・要る）。
+  //   「その他（書く）」は出さない＝受け口（bookNaka_）は選択肢に無い学年を断る。選んだ学年は Q列「学年」に入り、カレンダーに「中２」などが付く
+  function hokaOn() { var ko = (S.data && S.data.me && S.data.me.ko) || []; return ko.length > 0 && S.course !== SHINKI && !!S.hoka; }
+  function drawHoka(on) {
+    $('hokaBox').hidden = !on;
+    if (!on) return;
+    var box = $('hokaGakunen'); box.textContent = '';
+    GRADES.forEach(function (g) {
+      var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(S.hokaGakunen === g) }, g);
+      b.onclick = function () { S.hokaGakunen = g; S.touched = true; draw(); };
+      box.appendChild(b);
     });
   }
 
@@ -327,7 +342,7 @@
   function bookBody() {
     var b = { date: S.date, time: S.time, course: S.course, student: $('student').value.trim(), note: $('note').value.trim() };
     if (S.course === SHINKI) b.shinki = shinkiBody();
-    else if (S.hoka) b.hoka = true;   // 版78: 一覧にいない子の名前を手で書いた
+    else if (S.hoka) { b.hoka = true; b.gakunen = S.hokaGakunen; }   // 版78: 一覧にいない子の名前を手で書いた・版79: 学年も
     return b;
   }
   function book() {
@@ -336,6 +351,7 @@
       if ($('student').hidden) { say('ng', 'お子さまを選んでください', ''); $('students').scrollIntoView({ block: 'center' }); return; }
       say('ng', '生徒の名前を入れてください', ''); $('student').focus(); return;
     }
+    if (hokaOn() && GRADES.indexOf(S.hokaGakunen) < 0) { say('ng', 'お子さまの学年を選んでください', ''); $('hokaBox').scrollIntoView({ block: 'center' }); return; }
     var t = shinkiTarinai();
     if (t) {
       say('ng', { kana: '生徒の名前のふりがなを入れてください', gakunen: '学年を選んでください', gakunenText: '学年を書いてください',

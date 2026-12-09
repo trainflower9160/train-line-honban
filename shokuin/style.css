@@ -7,6 +7,8 @@ input[type=date],input[type=time]{width:100%}
 /* 3つ（版38 で早退）: 「を」のあとで行を替えて2行にそろえる */
 #modeBox.three .opt{white-space:pre-line;padding-left:4px;padding-right:4px}
 .lb.top{margin-top:12px}
+/* 版79: 理由の「その他」を選んだときの書く欄 */
+#sonota{margin-top:8px}
 .who{font-size:16px;line-height:24px;font-weight:700}
 /* 代講のお願い: 日ごとのカード（1日＝1枚）と「日にちを足す」 */
 #addBox{margin-bottom:16px}
