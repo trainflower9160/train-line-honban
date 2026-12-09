@@ -93,3 +93,23 @@ input[type=date],input[type=time]{width:100%}
 .gensen{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .gensen .nm{font-size:14px;line-height:22px;font-weight:700}
 .gensen .nm .bd{margin:0 0 0 8px}
+/* 版77 面談の週ごとの表（今週・来週の月〜土）。マスの字は受付の冊のカレンダーと同じ。375px の幅に6日が入るよう、字は12・マスの中で折り返す */
+.mcal{padding:12px 8px}
+.mcal h2{margin:0 4px 8px}
+.mcalwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mcal table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:16px}
+.mcal th,.mcal td{border:1px solid var(--line);text-align:center;vertical-align:middle;padding:0;word-break:break-all;font-variant-numeric:tabular-nums}
+.mcal thead th{font-weight:700;padding:4px 0;background:var(--chip)}
+.mcal thead th small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--sub)}
+.mcal th.tm{width:40px;font-weight:700;color:var(--sub);background:var(--chip)}
+.mcal td{height:52px;padding:2px;color:var(--ink)}
+.mcal td.b{font-weight:700}
+.mcal td.red,.mcal td.red button{color:var(--danger-ink)}
+.mcal td.k-machi,.mcal td.k-tsuduki,.mcal td.k-toji,.mcal td.k-yoyaku{color:var(--sub)}
+.mcal td.k-nashi{background:repeating-linear-gradient(135deg,var(--chip) 0 4px,transparent 4px 8px)}
+.mcal .past{opacity:.5}
+.mcal td button{display:block;width:100%;min-height:48px;font:inherit;font-size:12px;line-height:16px;color:inherit;font-weight:inherit;background:transparent;border:0;border-radius:6px;padding:2px;cursor:pointer;word-break:break-all}
+.mcal td.k-machi button{background:var(--warn-soft);color:var(--warn-ink);font-weight:700}
+.mcal td.k-kakutei button{background:var(--accent-soft)}
+.mcal td.sel button{outline:2px solid var(--accent);outline-offset:-2px}
+.note.mhint{margin:-8px 0 16px}

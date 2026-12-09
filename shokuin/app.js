@@ -246,12 +246,12 @@
           var done = '';
           if (action === 'mkimeru') {
             var from = d.to === 'torikeshi' ? 'kakutei' : 'machi', hit = M[from].filter(function (x) { return x.id === d.id; })[0];
-            if (!hit) return ok({ ok: false, staff: true, yaku: true, moved: true, error: 'この予約は、いま「見つかりません」です。一覧を読み直しました。', machi: M.machi, kakutei: M.kakutei, asof: '見本' });
+            if (!hit) return ok({ ok: false, staff: true, yaku: true, moved: true, error: 'この予約は、いま「見つかりません」です。一覧を読み直しました。', machi: M.machi, kakutei: M.kakutei, cal: demoCal(M), asof: '見本' });
             M[from] = M[from].filter(function (x) { return x !== hit; });
             if (d.to === 'shounin') { hit.memo = '確定を知らせた（見本）'; M.kakutei.push(hit); done = '承認しました。保護者の LINE に確定の知らせを送りました。'; }
             else done = (d.to === 'hinin' ? '否認しました。' : '取り消しました。') + '枠は空きに戻ります。保護者へは自動では知らせないので、トークでお伝えください。';
           }
-          return ok({ ok: true, staff: true, yaku: true, machi: M.machi, kakutei: M.kakutei, asof: '見本', done: done });
+          return ok({ ok: true, staff: true, yaku: true, machi: M.machi, kakutei: M.kakutei, cal: demoCal(M), asof: '見本', done: done });
         }
         var n = nashi ? 0 : d.kind === 'manual' ? 44 : 2, p = Math.min(Math.max(+d.page || 1, 1), n || 1);
         // ?han=2 で「載せ直した版」（印と絵の字が替わる）。have が今の印と同じなら、受け口と同じく画像を付けずに same で返す
@@ -266,6 +266,29 @@
     });
   }
 
+  // 版77 面談の見本の週ごとの表（受け口の mGamenCal_ と同じ形）: 今週と来週の月〜土・18:10/18:40/21:50。
+  //   返事待ち・確定は一覧の見本から入れる。ほかに 塾が閉じた「×」と手で書いた名前・枠の無い日（土曜の 21:50）・新規の続き
+  function demoCal(M) {
+    var t0 = ymd(new Date()), mon = plus(t0, 1 - (toDate(t0).getDay() || 7)), times = ['18:10', '18:40', '21:50'], out = [];
+    for (var w = 0; w < 2; w++) {
+      var days = [], m0 = plus(mon, 7 * w);
+      for (var i = 0; i < 6; i++) { var d = plus(m0, i); days.push({ date: d, label: label(d), past: d < t0 }); }
+      out.push({ mon: m0, days: days, times: times, rows: times.map(function (t) {
+        return days.map(function (x, i) {
+          var mc = M.machi.filter(function (y) { return y.date === x.date && y.time === t; })[0];
+          var kt = M.kakutei.filter(function (y) { return y.date === x.date && y.time === t; })[0];
+          if (mc) return { t: '（確認中）' + mc.student, k: 'machi', id: mc.id };
+          if (kt) return { t: kt.student, k: 'kakutei', id: kt.id, b: true, red: /新規/.test(kt.course) };
+          if (M.machi.some(function (y) { return y.date === x.date && /新規/.test(y.course) && t === '18:40' && y.time === '18:10'; })) return { t: '（新規の続き）', k: 'tsuduki' };
+          if (i === 5 && t === '21:50') return { t: '', k: 'nashi' };
+          if (w === 0 && i === 2 && t === '21:50') return { t: '×', k: 'toji' };
+          if (w === 1 && i === 0 && t === '18:40') return { t: '電話 見本', k: 'toji' };
+          return { t: '', k: 'aki' };
+        });
+      }) });
+    }
+    return out;
+  }
   function fail(res, head) {
     if (res.relogin && !DEMO && !liff.isInClient()) { liff.logout(); location.reload(); return; }
     if (res.yaku === false) {   // 職員だが、面談の受付の担当ではない
@@ -1165,7 +1188,7 @@
   var M_WORD = { shounin: ['承認', '承認する', '承認すると、保護者の LINE に確定の知らせが1通届きます。'],
                  hinin: ['否認', '否認する', '枠は空きに戻ります。保護者へは自動では知らせません（トークでお伝えください）。'],
                  torikeshi: ['取り消し', '取り消す', '枠は空きに戻ります。保護者へは自動では知らせません（トークでお伝えください）。'] };
-  var MS_ = { res: null, ask: null, busy: false };
+  var MS_ = { res: null, ask: null, busy: false, sel: '' };
   function mItem(x, kinds) {
     var it = el('div', { 'class': 'item' });
     var nm = el('div', { 'class': 'nm' }, x.label + ' ' + x.time + '〜' + x.end);
@@ -1210,14 +1233,72 @@
     list.forEach(function (x) { card.appendChild(mItem(x, kinds)); });
     return card;
   }
-  function drawMendan() {
+  // 版77（12/9 ユーザー「承認とカレンダーを同時に見たい」）: 今週と来週の週ごとの表。マスの字は受付の冊のカレンダーと同じ。
+  //   返事待ち・確定のマスは押せる → 表の下にその面談（一覧と同じ形）が出て、承認・否認・取り消しができる
+  var M_KIND = { machi: '返事待ち', kakutei: '確定', yoyaku: '予約', tsuduki: '新規の続き', toji: '塾が閉じた枠', nashi: '枠なし', aki: '空き' };
+  function mFind(id) {
+    var r = MS_.res, x = r.machi.filter(function (y) { return y.id === id; })[0];
+    return x ? { x: x, kinds: ['shounin', 'hinin'] } : (x = r.kakutei.filter(function (y) { return y.id === id; })[0]) ? { x: x, kinds: ['torikeshi'] } : null;
+  }
+  function mWeek(wk, n) {
+    var card = el('section', { 'class': 'card mcal' });
+    card.appendChild(el('h2', null, (n === 0 ? '今週' : n === 1 ? '来週' : '') + ' ' + wk.days[0].label + '〜' + wk.days[wk.days.length - 1].label));
+    var tb = el('table'), hr = el('tr');
+    hr.appendChild(el('th', { scope: 'col', 'class': 'tm' }, ''));
+    wk.days.forEach(function (d) {
+      var th = el('th', { scope: 'col', 'class': d.past ? 'past' : '' }, d.label.replace(/（.）$/, ''));
+      th.appendChild(el('small', null, (d.label.match(/（(.)）$/) || ['', ''])[1]));
+      hr.appendChild(th);
+    });
+    var th0 = el('thead'); th0.appendChild(hr); tb.appendChild(th0);
+    var bd = el('tbody');
+    wk.times.forEach(function (t, ti) {
+      var tr = el('tr');
+      tr.appendChild(el('th', { scope: 'row', 'class': 'tm' }, t));
+      wk.rows[ti].forEach(function (c, di) {
+        var cls = 'k-' + c.k + (c.b ? ' b' : '') + (c.red ? ' red' : '') + (wk.days[di].past ? ' past' : '') + (c.id && c.id === MS_.sel ? ' sel' : '');
+        var td = el('td', { 'class': cls });
+        var aria = wk.days[di].label + ' ' + t + ' ' + M_KIND[c.k] + (c.t ? '・' + c.t : '');
+        if (c.id && mFind(c.id)) {
+          var b = el('button', { type: 'button', 'aria-label': aria, 'aria-pressed': String(c.id === MS_.sel) }, c.t);
+          b.onclick = function () { MS_.sel = MS_.sel === c.id ? '' : c.id; MS_.ask = null; say('', '', ''); drawMendan(MS_.sel ? 'msel' : ''); };
+          td.appendChild(b);
+        } else {
+          td.setAttribute('aria-label', aria);
+          td.textContent = c.t;
+        }
+        tr.appendChild(td);
+      });
+      bd.appendChild(tr);
+    });
+    tb.appendChild(bd);
+    var wrap = el('div', { 'class': 'mcalwrap' });
+    wrap.appendChild(tb);
+    card.appendChild(wrap);
+    return card;
+  }
+  function drawMendan(scrollTo) {
     var res = MS_.res, box = $('mendanList');
     box.textContent = '';
+    if (res.cal && res.cal.length) {
+      res.cal.forEach(function (wk, n) { box.appendChild(mWeek(wk, n)); });
+      var f = MS_.sel ? mFind(MS_.sel) : null;
+      if (MS_.sel && !f) MS_.sel = '';
+      if (f) {
+        var sc = el('section', { 'class': 'card day', id: 'msel' });
+        sc.appendChild(el('h2', null, f.kinds[0] === 'torikeshi' ? '選んだ面談（確定）' : '選んだ面談（返事待ち）'));
+        sc.appendChild(mItem(f.x, f.kinds));
+        box.appendChild(sc);
+      } else {
+        box.appendChild(el('div', { 'class': 'note mhint' }, '返事待ち・確定のマスを押すと、ここで承認・否認・取り消しができます。'));
+      }
+    }
     box.appendChild(mCard('返事待ち', res.machi, ['shounin', 'hinin'], '返事待ちのリクエストはありません。'));
     box.appendChild(mCard('これからの面談（確定）', res.kakutei, ['torikeshi'], '確定した面談はありません。'));
     $('mendanNote').textContent = res.asof + ' 時点。カレンダーと枠は、決めたあと自動で直ります。枠に無い時刻に変えるときは、シートを直してください。';
     $('mreload').disabled = MS_.busy;
     $('mendanBox').hidden = false;
+    if (scrollTo && $(scrollTo)) $(scrollTo).scrollIntoView({ block: 'nearest' });
   }
   function useMendan(res) {
     if (res.machi && res.kakutei) { MS_.res = res; MS_.ask = null; drawMendan(); }

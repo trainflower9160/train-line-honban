@@ -63,6 +63,7 @@
     return MS.ms ? '（うち中 ' + H.sec(MS.ms) + (MS.msv ? '・LINE確認 ' + H.sec(MS.msv) : '') + '）' : '';
   }
   // 見本: ?demo＝名簿の名前 ／ ?demo=zenkai＝前回入れた名前 ／ ?demo=kyoudai＝兄弟（前回は花子）／ ?demo=erabu＝名簿に兄弟・前回なし ／ ?demo=kara＝何も無い
+  //   版77: ?demo=ko＝結んだ生徒が1人（選ぶだけ）／ ?demo=ko2＝結んだ兄弟2人（前回は花子）
   // &machi=3000 を付けると、返事が来るまでの時間（ミリ秒）を延ばせる（読み込み中の画面を見る用）
   var DM = Q.get('demo'), SH = ['三者面談（新規）'];
   var DEMO_DB = {
@@ -70,6 +71,9 @@
       : DM === 'kyoudai' ? { name: 'やまだ', student: '山田 花子', students: ['山田 太郎', '山田 花子'], kioku: true, known: true }
       : DM === 'erabu' ? { name: 'やまだ', student: '山田 太郎、山田 花子', students: ['山田 太郎', '山田 花子'], kioku: false, known: true }
       : DM === 'kara' ? { name: 'やまだ', student: '', students: [], kioku: false, known: true }
+      : DM === 'ko' ? { name: 'やまだ', student: 'た', students: ['た'], kioku: true, known: true, ko: [{ namae: '山田 太郎', gakunen: '中２' }] }
+      : DM === 'ko2' ? { name: 'やまだ', student: '山田花子', students: ['山田花子'], kioku: true, known: true,
+                         ko: [{ namae: '山田 太郎', gakunen: '中２' }, { namae: '山田 花子', gakunen: '小５' }] }
       : { name: 'やまだ', student: '山田 太郎', students: ['山田 太郎'], kioku: false, known: true },
     courses: COURSES,
     // x＝その枠を取れない種類（受け口が付ける）。18:40 は新規で取れない。12/2 は 18:40 しか空いていない。12/3 は 18:40 が埋まっている（新規の 18:10 は取れない）
@@ -97,17 +101,35 @@
   function draw() {
     var d = S.data;
     $('formCard').hidden = false;
-    // 名前が2人以上あるとき（兄弟）は、欄の上にボタンを出して選べるようにする
-    var st = $('students'), names = d.me.students || [], now = $('student').value.trim();
-    st.hidden = names.length < 2; st.textContent = '';
-    names.forEach(function (v) {
-      var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(now === v) }, v);
-      b.onclick = function () { $('student').value = v; S.touched = true; $('studentNote').textContent = ''; draw(); };
-      st.appendChild(b);
-    });
+    if (!S.course) S.course = d.courses[0].name;
+    // 版77: 塾が結んだ生徒がいる家庭は、その生徒から選ぶだけ（手で書く欄は出さない）。新規の面談のときだけ、今までどおり書く
+    var ko = d.me.ko || [], erabu = ko.length > 0 && S.course !== SHINKI, now = $('student').value.trim();
+    var isKo = function (v) { return ko.some(function (k) { return key(k.namae) === key(v); }); };
+    if (erabu && now && !isKo(now)) { $('student').value = koPick(d.me); now = $('student').value; }   // 新規から戻したとき
+    if (!erabu && ko.length && now && isKo(now)) { $('student').value = ''; now = ''; }                 // 新規の面談は別のお子さま
+    var st = $('students');
+    st.textContent = '';
+    $('student').hidden = erabu;
+    if (erabu) {
+      st.hidden = false;
+      ko.forEach(function (k) {
+        var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(key(now) === key(k.namae)) }, k.namae);
+        if (k.gakunen) b.appendChild(el('small', null, k.gakunen));
+        b.onclick = function () { $('student').value = k.namae; S.touched = true; $('studentNote').textContent = ''; draw(); };
+        st.appendChild(b);
+      });
+    } else {
+      // 名前が2人以上あるとき（兄弟）は、欄の上にボタンを出して選べるようにする
+      var names = ko.length ? [] : (d.me.students || []);
+      st.hidden = names.length < 2;
+      names.forEach(function (v) {
+        var b = el('button', { type: 'button', 'class': 'opt', 'aria-pressed': String(now === v) }, v);
+        b.onclick = function () { $('student').value = v; S.touched = true; $('studentNote').textContent = ''; draw(); };
+        st.appendChild(b);
+      });
+    }
 
     var cs = $('courses'); cs.textContent = '';
-    if (!S.course) S.course = d.courses[0].name;
     // その種類で取れる枠か。受け口が枠ごとに x（取れない種類）を付けてくる: 新規（45分）は 18:40 から取れない・終わりまでに埋まった枠がある時刻も取れない
     var can = function (s, course) { return !(s.x && s.x.indexOf(course) >= 0); };
     d.courses.forEach(function (c) {
@@ -217,8 +239,21 @@
 
   // 名前の欄に、受け口が返した名前を入れる（前に入れた名前。無ければ塾の名簿の名前）。利用者がもう入れていたらそのまま。
   // 版7 までの受け口は students・kioku を返さない（そのときは今までどおり名簿の名前だけ）
+  function key(s) { return String(s || '').replace(/\s+/g, ''); }
+  // 版77: 結んだ生徒から初めに選んでおく名前（1人ならその人・兄弟なら前回の名前の人。決まらなければ空＝選んでもらう）
+  function koPick(me) {
+    var ko = me.ko || [];
+    if (ko.length === 1) return ko[0].namae;
+    var hit = me.kioku ? ko.filter(function (k) { return key(k.namae) === key(me.student); })[0] : null;
+    return hit ? hit.namae : '';
+  }
   function fillName(me) {
     if (S.touched) return;
+    if (me.ko && me.ko.length) {
+      $('student').value = koPick(me);
+      $('studentNote').textContent = $('student').value ? '' : 'お子さまを選んでください。';
+      return;
+    }
     var many = (me.students || []).length > 1;
     var v = (me.kioku || !many) ? (me.student || '') : '';   // 名簿に兄弟が並んでいて前回が無いときは、選んでもらう
     $('student').value = v;
@@ -285,7 +320,10 @@
   }
   function book() {
     if (S.busy || S.furui) return;
-    if (!$('student').value.trim()) { say('ng', '生徒の名前を入れてください', ''); $('student').focus(); return; }
+    if (!$('student').value.trim()) {
+      if ($('student').hidden) { say('ng', 'お子さまを選んでください', ''); $('students').scrollIntoView({ block: 'center' }); return; }
+      say('ng', '生徒の名前を入れてください', ''); $('student').focus(); return;
+    }
     var t = shinkiTarinai();
     if (t) {
       say('ng', { kana: '生徒の名前のふりがなを入れてください', gakunen: '学年を選んでください', gakunenText: '学年を書いてください',

@@ -119,7 +119,7 @@ window.TRAIN_HAKARU = (function () {
             if (e[0] === 'api') {
               try {
                 r.clone().json().then(function (j) {
-                  if (j) { e[4] = j.ms || 0; e[5] = j.msv || 0; e[6] = (j.ok === false ? 'ng' : '') + (j.oboe ? 'oboe' : '') + (j.hy ? String(j.hy) : '') + (j.ok === false && j.error ? ':' + String(j.error).slice(0, 8) : '');   // 断られたときは受け口の決まった文の頭 8 字も（どの枠で断られたかを見分ける） }
+                  if (j) { e[4] = j.ms || 0; e[5] = j.msv || 0; e[6] = (j.ok === false ? 'ng' : '') + (j.oboe ? 'oboe' : '') + (j.hy ? String(j.hy) : '') + (j.ok === false && j.error ? ':' + String(j.error).slice(0, 8) : ''); }   // 断られたときは受け口の決まった文の頭 8 字も（どの枠で断られたかを見分ける）
                   yotei();
                 }, function () {});
               } catch (x) {}
