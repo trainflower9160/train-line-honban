@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
 <title>職員メニュー｜学習塾TRAIN</title>
 <link rel="stylesheet" href="../mendan/style.css?v=acc15cde">
-<link rel="stylesheet" href="style.css?v=e4689c62">
+<link rel="stylesheet" href="style.css?v=bec1bc84">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 </head>
@@ -81,6 +81,7 @@
   </section>
 
   <section id="jugyouBox" hidden>
+    <div id="jugyouShoken" hidden></div>   <!-- 12/10 夜 面談の所見の入口（担当の所見があるときだけ） -->
     <div class="note asof" id="jugyouAsof"></div>
     <div id="jugyouDays"></div>
     <button class="sub-btn plain" id="jreload" type="button">読み直す</button>
@@ -139,7 +140,7 @@
 <script src="../hikae.js?v=2636b5a5"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が中身から作って付ける。ここには手で書かない（index.html だけ新しく app.js が古い写しのまま残ると、無い欄を探して送れなくなる。12/1） -->
-<script src="shoken.js?v=b8fb436b"></script>
-<script src="app.js?v=4cd1e6e6"></script>
+<script src="shoken.js?v=5df1eb4f"></script>
+<script src="app.js?v=b7849a2d"></script>
 </body>
 </html>

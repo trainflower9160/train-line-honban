@@ -126,13 +126,14 @@
       cc.appendChild(el('p', { 'class': 'sktext' }, z.comment));
       parent.appendChild(cc);
     }
-    function drawYoten(parent) {
+    function hasTen(it) { return it.ten !== false; }   // 12/10 夜 中高は 4観点の点の欄が無い（受け口バージョン16 までは ten が来ない＝小学生だけ）
+    function drawYoten(it, parent) {
       var cc = card('書くときに踏まえること', 'skyoten');
       YOTEN.forEach(function (y) {
         var d = el('div', { 'class': 'skyt' });
         d.appendChild(el('div', { 'class': 'lb' }, y[0]));
         var ul = el('ul');
-        y[1].forEach(function (s) { ul.appendChild(el('li', null, s)); });
+        y[1].forEach(function (s) { if (hasTen(it) || s.indexOf('4観点') < 0) ul.appendChild(el('li', null, s)); });
         d.appendChild(ul);
         cc.appendChild(d);
       });
@@ -177,15 +178,16 @@
       hd.appendChild(el('div', { 'class': 'who' }, it.name + 'さん（' + it.grade + '）' + it.kyoka));
       hd.appendChild(el('div', { 'class': 'note' }, '面談 ' + label(it.date) + ' ' + it.start + (it.jugyou ? '／担当の授業 ' + it.jugyou : '')));
       if (it.jotai === '記入済み' && !it.sent) hd.appendChild(el('div', { 'class': 'note warn' }, '面談資料にはすでにコメントがあります。送っても、面談資料の文は書きかえません（塾が確かめます）。'));
-      if (it.sent) hd.appendChild(el('div', { 'class': 'note' }, it.sent.utsushita ? '送った所見は面談資料に入っています。直して送り直すこともできます。' : '送った所見は30分以内に面談資料に入ります。直して送り直すこともできます。'));
+      if (it.jotai === '欄なし') hd.appendChild(el('div', { 'class': 'note' }, '面談資料に所見の欄がありません。書いて送った所見は塾の記録に残ります（面談資料には入りません）。'));
+      if (it.sent && it.jotai !== '欄なし') hd.appendChild(el('div', { 'class': 'note' }, it.sent.utsushita ? '送った所見は面談資料に入っています。直して送り直すこともできます。' : '送った所見は30分以内に面談資料に入ります。直して送り直すこともできます。'));
       box.appendChild(hd);
       drawTests(it, box);
       drawShukudai(it, box);
       drawZenkai(it, box);
-      drawYoten(box);
+      drawYoten(it, box);
 
       var fc = card('所見を書く');
-      KANTEN.forEach(function (k, i) {
+      if (hasTen(it)) KANTEN.forEach(function (k, i) {
         var f = el('div', { 'class': 'f' });
         f.appendChild(el('div', { 'class': 'lb' }, k));
         var o = el('div', { 'class': 'opts skten', role: 'group', 'aria-label': k });
@@ -201,7 +203,7 @@
         f.appendChild(o);
         fc.appendChild(f);
       });
-      fc.appendChild(el('div', { 'class': 'note' }, '5：大変よくできる／4：十分良くできる／3：ふつう／2：注意してください／1：積極的に改善しましょう'));
+      if (hasTen(it)) fc.appendChild(el('div', { 'class': 'note' }, '5：大変よくできる／4：十分良くできる／3：ふつう／2：注意してください／1：積極的に改善しましょう'));
       var tf = el('div', { 'class': 'f' });
       tf.appendChild(el('label', { 'class': 'lb top', 'for': 'skComment' }, '担当からのコメント'));
       var ta = el('textarea', { id: 'skComment', maxlength: '800', rows: '9' });
@@ -255,7 +257,7 @@
     function okuru() {
       if (S.busy) return;
       var cur = S.cur, it = cur.it, ng = [];
-      if (cur.ten.some(function (x) { return !x; })) ng.push('4つの観点の点をすべて選んでください');
+      if (hasTen(it) && cur.ten.some(function (x) { return !x; })) ng.push('4つの観点の点をすべて選んでください');
       if (cur.comment.trim().length < MIN) ng.push('コメントを' + MIN + '字以上書いてください');
       if (ng.length) { say('ng', '送る前に', ng.join('。') + '。'); return; }
       S.busy = true; clearTimeout(S.timer);
@@ -268,7 +270,7 @@
         it.sent = { at: (new Date().getFullYear()) + '/' + res.at, utsushita: '' };
         it.draft = { comment: cur.comment, ratings: cur.ten.slice(), at: '' };
         drawList();
-        say('ok', '送りました', it.name + 'さん（' + it.kyoka + '）の所見は、30分以内に面談資料に入ります。');
+        say('ok', '送りました', it.name + 'さん（' + it.kyoka + '）の所見は、' + (it.jotai === '欄なし' ? '塾の記録に残りました（面談資料に所見の欄がないため、面談資料には入りません）。' : '30分以内に面談資料に入ります。'));
         window.scrollTo(0, 0);
       }, function () {
         S.busy = false; $('skGo').disabled = false;
@@ -311,8 +313,11 @@
                   shukudai: [{ d: ymd(-80), v: '◯' }, { d: ymd(-73), v: '✕' }], zenkai: null } },
               { id: 'X2_国語_' + ymd(6), date: ymd(6), label: '', start: '18:10', name: '見本 花子', grade: '小6', kyoka: '国語', jugyou: '火 16:30', jotai: '空', draft: { comment: '漢字テストは', ratings: ['4', '', '', ''], at: '2026/12/10 19:50:00' }, sent: null,
                 zairyou: { frm: ymd(-86), to: ymd(5), tests: [{ d: ymd(-30), t: '漢字テスト24-27', k: '初回で合格' }], shukudai: [],
-                  zenkai: { tab: '面談資料小学6年1学期', comment: '〇〇さんは授業中の発言が増え、作文でも自分の考えを書けるようになってきました。', ratings: ['5', '4', '4', '5'] } } }],
+                  zenkai: { tab: '面談資料小学6年1学期', comment: '〇〇さんは授業中の発言が増え、作文でも自分の考えを書けるようになってきました。', ratings: ['5', '4', '4', '5'] } }  },
+              { id: 'X3_数学_' + ymd(7), date: ymd(7), label: '', start: '19:00', name: '見本 三郎', grade: '中2', kyoka: '数学', jugyou: '月 19:20', jotai: '空', ten: false, draft: null, sent: null,
+                zairyou: { frm: ymd(-85), to: ymd(6), tests: [{ d: ymd(-40), t: '連立方程式', k: '初回で合格' }, { d: ymd(-20), t: '一次関数', k: '再テストで合格' }], shukudai: [], zenkai: null } }],
             rei: { '算数': [1, 2, 3, 4].map(function (i) { return { gakunen: '小' + (3 + i % 3), jiki: i + '学期', sensei: 'ABCD'.charAt(i - 1), honbun: '見本の所見 ' + i + '。〇〇さんは計算が速く正確になってきました。文章題では図をかいて考える練習を続けています。', ratings: ['5', '4', '4', '4'] }; }),
+                   '数学': [{ gakunen: '中2', jiki: '1学期', sensei: 'F', honbun: '見本の所見。〇〇さんは式の変形が丁寧になりました。', ratings: ['', '', '', ''] }],
                    '国語': [{ gakunen: '小6', jiki: '1学期', sensei: 'E', honbun: '見本の所見。〇〇さんは音読がなめらかになりました。', ratings: ['4', '4', '4', '4'] }] } });
         }, 300);
       });

@@ -190,6 +190,7 @@
                  { date: plus(today, 1), label: label(plus(today, 1)), items: nashi ? [] : [
             { name: '見本 次郎', grade: '中学３年', subjects: '社会, 理科', kind: 'その他', reason: '家庭の都合', note: '振替を希望します', at: '11/30 07:30' }] }]
         });
+        if (action === 'shkazu') return ok({ ok: true, staff: true, n: DEMO_KIND === 'nashi' ? 0 : 3, mada: DEMO_KIND === 'nashi' ? 0 : 2 });   // 12/10 夜
         if (action === 'sjugyou') {
           var mon = plus(today, -((toDate(today).getDay() + 6) % 7)), furui = DEMO_KIND === 'furui';
           var it = function (time, end, room, name, kind, w, memo) { return { time: time, end: end, room: room, name: name, kind: kind || 'tantou', 'with': w || '', memo: memo || '' }; };
@@ -874,6 +875,7 @@
       MAE_J = null;
       say('', '', '');
       drawJugyou(res);
+      shokenIriguchi();
       try {
         if (OB && !DEMO) OB.nokosu(OKEY_J, { me: res.me, noname: res.noname, asof: res.asof, furui: res.furui, days: res.days, from: res.range.from });
       } catch (e) {}
@@ -882,6 +884,22 @@
       $('jreload').disabled = false;
       say('ng', '新しい内容を確かめられませんでした', OB.furui(MAE_J.t));
     });
+  }
+
+  // 12/10 夜 面談の所見の入口（ユーザー「メニューで開けるように」→ 質問カードで「今週の授業の画面に置く」）。
+  // 本人が担当の所見が1件でもあるときだけ、今週の授業の上にボタンを出す。受け口が前の版（shkazu を知らない）や読めないときは何も出さない
+  function shokenIriguchi() {
+    var b = $('jugyouShoken');
+    if (!b) return;
+    api('shkazu').then(function (r) {
+      if (!r || !r.ok || !(r.n > 0)) { b.hidden = true; return; }
+      b.textContent = '';
+      var q = new URLSearchParams(location.search); q.set('p', 'shoken');
+      var a = el('a', { 'class': 'sub-btn skiri', href: location.pathname + '?' + q.toString() },
+                 '面談の所見を書く（' + r.n + '件' + (r.mada ? '・まだ送っていない ' + r.mada + '件' : '・すべて送った') + '）');
+      b.appendChild(a);
+      b.hidden = false;
+    }, function () { b.hidden = true; });
   }
 
   // ================= 勤務のまとめ・給与明細（12/8 版64） =================

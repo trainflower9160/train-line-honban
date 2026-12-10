@@ -136,3 +136,6 @@ input[type=date],input[type=time]{width:100%}
 .skrei{padding:8px 0;border-top:1px solid var(--line)}
 .skrei:first-child{border-top:0;padding-top:0}
 .skback{margin-bottom:12px}
+/* 12/10 夜 今週の授業の上の「面談の所見を書く」 */
+#jugyouShoken{margin:0 0 12px}
+.skiri{display:block;text-align:center;text-decoration:none;font-weight:700}
