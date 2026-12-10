@@ -11,7 +11,8 @@
   var DEMO = Q.has('demo'), DEMO_KIND = Q.get('demo') || '';
   // 12/9 ユーザー: 見出し「講師の時間割」→「時間割」（メニュー案K27 と同じ字）。受け口の S_KINDS の名前は「講師の時間割」のまま＝準備中の字も VIEWS を先に
   var VIEWS = { daikou: '代講・遅刻・早退の連絡', kyou: '今日の欠席・遅刻・早退', jikanwari: '時間割', manual: '講師マニュアル',
-                jugyou: '今週と来週の授業', mendan: '面談の受付', kinmu: '給与明細・勤務のまとめ' };
+                jugyou: '今週と来週の授業', mendan: '面談の受付', kinmu: '給与明細・勤務のまとめ',
+                shoken: '面談の所見' };   // 12/10 shoken＝面談の所見を書く（shoken.js・設計.md 3-30）
   var P = VIEWS[param('p')] ? param('p') : 'daikou';
   var $ = function (id) { return document.getElementById(id); };
   var H0 = window.TRAIN_HAKARU || {}, H = {};
@@ -303,7 +304,7 @@
     }
     if (res.staff === false) {
       wasureru(); S.data = null; S.cache = {};
-      ['daikouCard', 'kyouBox', 'shiryouBox', 'jugyouBox', 'mendanBox', 'kinmuBox'].forEach(function (id) { $(id).hidden = true; });
+      ['daikouCard', 'kyouBox', 'shiryouBox', 'jugyouBox', 'mendanBox', 'kinmuBox', 'shokenBox'].forEach(function (id) { $(id).hidden = true; });
       say('ng', 'この画面は職員の方だけが開けます', '学習塾TRAIN の講師・職員の方でこの画面が出たときは、塾にお知らせください。');
       return;
     }
@@ -1432,7 +1433,13 @@
   }
   kyouFurui();   // 版43: 前の日の今日の欠席と、古い資料の画像を消す（どの画面を開いたときも）
   pageFurui();
-  var start = { daikou: startDaikou, kyou: startKyou, jikanwari: startShiryou, manual: startShiryou, jugyou: startJugyou, mendan: startMendan, kinmu: startKinmu }[P];
+  // 12/10 面談の所見（shoken.js）。部品は ctx で渡す
+  var startShoken = function () {
+    if (!window.TRAIN_SHOKEN) return Promise.reject(new Error('shoken.js'));
+    return window.TRAIN_SHOKEN({ $: $, el: el, say: say, fail: fail, label: label, api: api, DEMO: DEMO, DEMO_KIND: DEMO_KIND });
+  };
+  var start = { daikou: startDaikou, kyou: startKyou, jikanwari: startShiryou, manual: startShiryou, jugyou: startJugyou, mendan: startMendan, kinmu: startKinmu,
+                shoken: startShoken }[P];
   if (!DEMO && (!LIFF || !C.API_URL)) { say('ng', '準備中です', 'この画面はまだ設定が済んでいません。'); return; }
   H.mark('この画面');
   var oops = function () { fail({}, '読み込めませんでした'); };

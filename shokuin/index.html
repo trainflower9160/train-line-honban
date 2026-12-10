@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
 <title>職員メニュー｜学習塾TRAIN</title>
 <link rel="stylesheet" href="../mendan/style.css?v=acc15cde">
-<link rel="stylesheet" href="style.css?v=7c2a644e">
+<link rel="stylesheet" href="style.css?v=e4689c62">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 </head>
@@ -116,6 +116,9 @@
     <div class="note" id="kmNote"></div>
   </section>
 
+  <!-- 面談の所見（12/10・?p=shoken）。中身は shoken.js が作る -->
+  <section id="shokenBox" hidden></section>
+
   <section id="shiryouBox" hidden>
     <div class="pager">
       <button class="sub-btn plain" id="prev" type="button">前のページ</button>
@@ -136,6 +139,7 @@
 <script src="../hikae.js?v=2636b5a5"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が中身から作って付ける。ここには手で書かない（index.html だけ新しく app.js が古い写しのまま残ると、無い欄を探して送れなくなる。12/1） -->
-<script src="app.js?v=6a59a0a2"></script>
+<script src="shoken.js?v=b8fb436b"></script>
+<script src="app.js?v=4cd1e6e6"></script>
 </body>
 </html>
