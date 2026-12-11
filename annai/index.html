@@ -19,6 +19,11 @@
   <a class="go" data-kazoku href="https://school-train.com/wp/wp-content/uploads/2026/09/6e9c599e4aa3e492438e8c14c76ccc32.pdf">
     <span class="go-main">時間割</span><span class="go-sub">授業の曜日と時間（PDF）</span>
   </a>
+  <!-- 12/11 外部向けメニュー（退塾・卒業生・講習のみ）の「時間割・料金表」は ?m=gaibu を付けて開く（時間割表・料金表は見せてよいと 12/11 に決めた）:
+       app.js が題名を「時間割・料金表」にし、この通常の料金表の行を出して、テスト日程の行を隠す。?m= が無いとき・職員のときは出さない（hidden のまま） -->
+  <a class="go" id="ryoukin" hidden href="../ryoukin/ryoukin.pdf">
+    <span class="go-main">料金表</span><span class="go-sub">通常の授業料・その他の料金（PDF）</span>
+  </a>
   <a class="go" href="https://school-train.com/wp/wp-content/uploads/2026/05/fedc5981c367371a9d51ccbe390714d9.pdf">
     <span class="go-main">年間予定表</span><span class="go-sub">休校日・テスト・講習の日程（PDF）</span>
   </a>
@@ -39,6 +44,6 @@
   <p class="note">開いたあとは、画面の「戻る」でこのページに戻れます。</p>
 </main>
 <script src="../config.js?v=e4d980a0"></script>
-<script src="app.js?v=758dd5f2"></script>
+<script src="app.js?v=c35fb8e4"></script>
 </body>
 </html>

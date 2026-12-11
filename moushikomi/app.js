@@ -86,9 +86,9 @@
         if (action === 'mlist') return ok(v === 'kara' ? { ok: true, items: [], next: [{ title: '春期講習の申込み', from: '2027-02-15' }] }
           : v === 'nashi' ? { ok: true, items: [], next: [] } : {
             ok: true, next: [], items: [
-              { title: '漢字検定 第3回（2027/1/22）', kind: '漢検', target: '', from: '2026-11-16', to: '2026-12-15',
-                dest: 'https://www.kanken.or.jp/kanken/', note: '塾内締切 12/15。お申込みとお支払いは協会のページから（志願者個別決済）。' },
-              { title: '冬期講習（お知らせ・申込み）', kind: '講習', target: '', from: '2026-11-16', to: '2026-12-16',
+              { title: '漢字検定 第3回（2027/1/22）', kind: '漢検', target: '', from: '2026-11-16', to: '2026-12-20',
+                dest: 'https://ijuken.com/prod/user/kanken/XABXCYY7', note: '塾内締切 12/20（日）。マイページにログイン（初めての方は新規登録）して申込み・お支払い（志願者個別決済）。' },
+              { title: '冬期講習（お知らせ・申込み）', kind: '講習', target: '', from: '2026-11-16', to: '2026-12-29',
                 dest: 'https://docs.google.com/forms/d/e/1FAIpQLSfsWGsttchnoWcVHmjl0KMzTVQZUZbIfIB63Lx7qMVYDe8-1A/viewform',
                 note: 'お知らせ（時間割表・料金表）を読んでから、申込みフォームにご入力ください。',
                 docs: v === 'docnashi' ? [] : [{ t: '小学生・中学生向け', u: 'https://trainflower9160.github.io/train-line/koushu/2026c-oshirase-shouchuu.pdf' },

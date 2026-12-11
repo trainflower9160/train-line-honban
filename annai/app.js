@@ -11,4 +11,13 @@
     for (var i = 0; i < k.length; i++) k[i].hidden = true;
     if (sub) sub.textContent = '全部の学校の定期テスト・入試の日';
   }
+  // 12/11 外部向けメニューの「時間割・料金表」（?m=gaibu）: 題名を「時間割・料金表」にし、通常の料金表を出して、テスト日程を隠す
+  //   （退塾・卒業生・講習のみの家庭は名簿にいないので、学年・学校で出すテスト日程は使えない）。時間割・年間予定表・冬期講習は出したまま
+  if (/[?&]m=gaibu(&|$)/.test(location.search)) {
+    var h2 = document.getElementById('midashi'), r = document.getElementById('ryoukin');
+    document.title = '時間割・料金表｜学習塾TRAIN';
+    if (h2) h2.textContent = '時間割・料金表';
+    if (r) r.hidden = false;
+    if (a) a.hidden = true;
+  }
 })();
