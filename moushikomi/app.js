@@ -4,6 +4,18 @@
   var Q = new URLSearchParams(location.search);
   var DEMO = Q.has('demo'), TEST = Q.has('test') || /[?&]test(=|&|$)/.test(Q.get('liff.state') || '');
   var $ = function (id) { return document.getElementById(id); };
+  // 版96（12/12 「新規のメニューの入塾の流れを講習のみ参加みたいに」→ ボタン「講習・検定」）: ?k=koushu で開くと、講習と検定（漢検など）の項目だけ出す。
+  // 模試は出さない（新規の家庭向け）。LINE のメニューから開いた直後は ?k= が liff.state の中にあるので、どちらからでも読む
+  function param(name) {
+    if (Q.has(name)) return Q.get(name) || '';
+    var m = new RegExp('[?&]' + name + '(?:=([^&#]*))?(?:&|#|$)').exec(Q.get('liff.state') || '');
+    return m ? decodeURIComponent(m[1] || '') : '';
+  }
+  var KOUSHU = param('k') === 'koushu';
+  var KOUSHU_RE = /講習|検定|漢検|英検|数検/;
+  if (KOUSHU) document.title = '講習・検定の申込み｜学習塾TRAIN';
+  // 種類（kind）があれば種類で、無ければ（これから始まるもの next には種類が無い）題名で見分ける
+  function koushuDake(it) { return !KOUSHU || KOUSHU_RE.test(it && (it.kind || it.title) || ''); }
   // 時間の計測（hakaru.js）。古い hakaru.js が端末に残っていても、計測のせいで画面が止まらないようにくるむ
   var H0 = window.TRAIN_HAKARU || {}, H = {};
   ['mark', 'show', 'add', 'sec'].forEach(function (k) {
@@ -192,18 +204,19 @@
     $('nextCard').hidden = true;
     if (S.lerr) return say('ng', S.lerr.head, S.lerr.body);
     if (!d) return say('wait', '', '読み込んでいます…');
-    d.items.forEach(function (it) { box.appendChild(card(it)); });
-    if (d.items.length) return say('', '', '');
+    var items = d.items.filter(koushuDake), next = d.next.filter(koushuDake);
+    items.forEach(function (it) { box.appendChild(card(it)); });
+    if (items.length) return say('', '', '');
     say('wait', 'いまは受付中の申込みはありません',
-      d.next.length ? '次の受付は下のとおりです。' : '受付が始まりましたら、こちらに表示します。');
+      next.length ? '次の受付は下のとおりです。' : '受付が始まりましたら、こちらに表示します。');
     var rows = $('nextRows');
     rows.textContent = '';
-    d.next.forEach(function (n) {
+    next.forEach(function (n) {
       var r = rows.appendChild(el('div', { 'class': 'row' })), f = ymd(n.from);
       r.appendChild(el('span', null, n.title));
       if (f) r.appendChild(el('span', { 'class': 'when' }, (f.getMonth() + 1) + '月' + f.getDate() + '日から'));
     });
-    $('nextCard').hidden = !d.next.length;
+    $('nextCard').hidden = !next.length;
   }
 
   // ---- 会場模試 1ページ目（模試を1つ） ----
@@ -269,7 +282,7 @@
     $('moshi1').hidden = v !== 'moshi1';
     $('moshi2').hidden = v !== 'moshi2';
     $('done').hidden = v !== 'done';
-    $('title').textContent = v === 'list' || v === 'block' ? '各種申込み' : 'Vもぎ申込みフォーム';
+    $('title').textContent = v === 'list' || v === 'block' ? (KOUSHU ? '講習・検定の申込み' : '各種申込み') : 'Vもぎ申込みフォーム';
     if (v === 'list') drawList();
     else if (v === 'moshi1') drawKinds();
     else if (v === 'moshi2') drawForm();
@@ -285,7 +298,7 @@
   // 版67: 前に開いたときの中身（入口の一覧・模試の回と名前）をこの端末に覚え、開いたらすぐ出す（../oboe.js。無くても今までどおり動く）。
   // 申込みは受け口が受け付けるときに回・締切を確かめ直す（覚えた分が古くても、締め切った回は申し込めない）
   var OB = window.TRAIN_OBOE || null, OK_LIST = 'moushikomi.list', OK_MOSHI = 'moushikomi.moshi';
-  function hasMoshi(list) { return !!list && (list.items || []).some(function (it) { return it.dest === MOSHI; }); }
+  function hasMoshi(list) { return !!list && (list.items || []).some(function (it) { return it.dest === MOSHI && koushuDake(it); }); }
   function mae() {
     try {
       if (!OB || DEMO) return;
