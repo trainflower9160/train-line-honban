@@ -115,10 +115,14 @@
     <div id="kmBody"></div>
     <button class="sub-btn plain" id="kmreload" type="button">読み直す</button>
     <div class="note" id="kmNote"></div>
+    <!-- 12/14 職員の届け（住所・振込先の変更・?p=todoke）の入口。app.js の kmTodokeIriguchi が作る -->
+    <div class="f top" id="kmTodoke" hidden></div>
   </section>
 
   <!-- 面談の所見（12/10・?p=shoken）。中身は shoken.js が作る -->
   <section id="shokenBox" hidden></section>
+  <!-- 職員の届け（12/14・?p=todoke）。中身は todoke.js が作る。端末に何も覚えない -->
+  <section id="todokeBox" hidden></section>
 
   <section id="shiryouBox" hidden>
     <div class="pager">
@@ -141,6 +145,7 @@
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <!-- 読み込みの ?v= の印は、公開するときに道具（web_dasu.py）が中身から作って付ける。ここには手で書かない（index.html だけ新しく app.js が古い写しのまま残ると、無い欄を探して送れなくなる。12/1） -->
 <script src="shoken.js?v=5df1eb4f"></script>
-<script src="app.js?v=b7849a2d"></script>
+<script src="todoke.js?v=ae1dd5b3"></script>
+<script src="app.js?v=ca65f5dc"></script>
 </body>
 </html>

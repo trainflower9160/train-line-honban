@@ -12,7 +12,8 @@
   // 12/9 ユーザー: 見出し「講師の時間割」→「時間割」（メニュー案K27 と同じ字）。受け口の S_KINDS の名前は「講師の時間割」のまま＝準備中の字も VIEWS を先に
   var VIEWS = { daikou: '代講・遅刻・早退の連絡', kyou: '今日の欠席・遅刻・早退', jikanwari: '時間割', manual: '講師マニュアル',
                 jugyou: '今週と来週の授業', mendan: '面談の受付', kinmu: '給与明細・勤務のまとめ',
-                shoken: '面談の所見' };   // 12/10 shoken＝面談の所見を書く（shoken.js・設計.md 3-30）
+                shoken: '面談の所見',   // 12/10 shoken＝面談の所見を書く（shoken.js・設計.md 3-30）
+                todoke: '住所・振込先の変更届' };   // 12/14 todoke＝職員の届け（todoke.js・設計.md 3-36。入口は勤務・給与の画面の下）
   var P = VIEWS[param('p')] ? param('p') : 'daikou';
   var $ = function (id) { return document.getElementById(id); };
   var H0 = window.TRAIN_HAKARU || {}, H = {};
@@ -305,7 +306,7 @@
     }
     if (res.staff === false) {
       wasureru(); S.data = null; S.cache = {};
-      ['daikouCard', 'kyouBox', 'shiryouBox', 'jugyouBox', 'mendanBox', 'kinmuBox', 'shokenBox'].forEach(function (id) { $(id).hidden = true; });
+      ['daikouCard', 'kyouBox', 'shiryouBox', 'jugyouBox', 'mendanBox', 'kinmuBox', 'shokenBox', 'todokeBox'].forEach(function (id) { $(id).hidden = true; });
       say('ng', 'この画面は職員の方だけが開けます', '学習塾TRAIN の講師・職員の方でこの画面が出たときは、塾にお知らせください。');
       return;
     }
@@ -1152,7 +1153,17 @@
     $('kmNote').textContent = asof + (KM.mode === 'kinmu'
       ? '毎朝作り直します。「記入中」の月は、これから変わります。直すときは勤務表に書いてください。この画面からは直せません。'
       : '月ごとの確認が済んだ月だけ出ます。賞与は入っていません。この画面の内容は、スマホに残しません（保存したファイルは別です）。');
+    kmTodokeIriguchi();
     $('kinmuBox').hidden = false;
+  }
+  // 12/14 職員の届け（住所・振込先の変更）の入口。塾の決め「リッチメニューは変えず、勤務・給与の画面の中に」。
+  // 結ばれていない人（noname）にも出す（開いた先で「結ばれていません」と出る）。index.html が前の版で枠が無ければ何もしない
+  function kmTodokeIriguchi() {
+    var b = $('kmTodoke');
+    if (!b || b.firstChild) return;
+    var q = new URLSearchParams(location.search); q.set('p', 'todoke');
+    b.appendChild(el('a', { 'class': 'sub-btn skiri', href: location.pathname + '?' + q.toString() }, '住所・振込先が変わったとき（変更届）'));
+    b.hidden = false;
   }
   function loadKm(force) {
     var kinmu = KM.mode === 'kinmu';
@@ -1456,8 +1467,13 @@
     if (!window.TRAIN_SHOKEN) return Promise.reject(new Error('shoken.js'));
     return window.TRAIN_SHOKEN({ $: $, el: el, say: say, fail: fail, label: label, api: api, DEMO: DEMO, DEMO_KIND: DEMO_KIND });
   };
+  // 12/14 職員の届け（todoke.js）。この画面は端末に何も覚えない
+  var startTodoke = function () {
+    if (!window.TRAIN_TODOKE) return Promise.reject(new Error('todoke.js'));
+    return window.TRAIN_TODOKE({ $: $, el: el, say: say, fail: fail, label: label, api: api, DEMO: DEMO, DEMO_KIND: DEMO_KIND });
+  };
   var start = { daikou: startDaikou, kyou: startKyou, jikanwari: startShiryou, manual: startShiryou, jugyou: startJugyou, mendan: startMendan, kinmu: startKinmu,
-                shoken: startShoken }[P];
+                shoken: startShoken, todoke: startTodoke }[P];
   if (!DEMO && (!LIFF || !C.API_URL)) { say('ng', '準備中です', 'この画面はまだ設定が済んでいません。'); return; }
   H.mark('この画面');
   var oops = function () { fail({}, '読み込めませんでした'); };
