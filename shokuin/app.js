@@ -21,7 +21,8 @@
     H[k] = function (a) { try { return H0[k] ? H0[k](a) : ''; } catch (e) { return ''; } };
   });
   // days＝代講してほしい日（1回に何日でも足せる。上限は受け口の form.maxDays）。blk＝日ごとの欄の部品
-  function newDay() { return { date: '', koma: {}, tegaki: '', souji: false }; }
+  // 版106（12/14 花輪さん「日にちごとに理由・申し送り事項は違う」）: 理由（riyuu・sonota）と申し送り事項（okuri）も日ごとに持つ（受け口が form.riyuuHi を返すときだけ使う）
+  function newDay() { return { date: '', koma: {}, tegaki: '', souji: false, riyuu: '', sonota: '', okuri: '' }; }
   var SOUJI = '掃除', SOUJI_OPT = { text: SOUJI };   // 掃除の当番を代わってほしい日に押すボタン（12/1。授業の並びの終わりに出す）
   // 遅刻の連絡（12/2 版35）: mode＝上の切り替え（daikou／chikoku）・late＝遅刻の欄（1回＝1日）
   function newLate() { return { date: '', time: '', koma: {}, tegaki: '' }; }
@@ -154,7 +155,8 @@
                                  '木': ['中３数学Ｔ'], '金': ['中１英語'], '土': ['中３理科Ｔ', '中３理科Ｒ'] },
           asof: '時点 見本', form: { maxKoma: 8, maxDays: DEMO_KIND === 'ichinichi' ? 0 : 7, souji: DEMO_KIND !== 'ichinichi', riyuuMax: DEMO_KIND === 'ichinichi' ? 0 : 500, chikoku: DEMO_KIND !== 'ichinichi', soutai: DEMO_KIND !== 'ichinichi' && DEMO_KIND !== 'chikoku',
                   riyuu: DEMO_KIND === 'ichinichi' || DEMO_KIND === 'chikoku' ? undefined : ['学業', '就職活動', '私用', '体調不良', 'その他'],
-                  riyuuOkure: DEMO_KIND === 'ichinichi' || DEMO_KIND === 'chikoku' ? undefined : ['学業', '就職活動', '私用', '体調不良', '交通機関の遅れ', 'その他'], sonotaMax: 100 },
+                  riyuuOkure: DEMO_KIND === 'ichinichi' || DEMO_KIND === 'chikoku' ? undefined : ['学業', '就職活動', '私用', '体調不良', '交通機関の遅れ', 'その他'], sonotaMax: 100,
+                  riyuuHi: ['ichinichi', 'chikoku', 'kyoutsuu'].indexOf(DEMO_KIND) < 0 },   // 版106: ?demo=kyoutsuu＝理由が全部の日で共通の前の受け口（版105 まで）
           range: { today: today, min: today, max: plus(today, 90) },
           // 12/3 有給の見本（?yukyu=0＝残0の人＝欄が出ない・?yukyu=1＝残1日）。2日は30日後に失効・残りは300日後
           yukyu: Q.get('yukyu') === '0' || DEMO_KIND === 'ichinichi' ? null : Q.get('yukyu') === '1'
@@ -174,13 +176,16 @@
                      koma: (x.koma || []).concat(x.tegaki ? [x.tegaki] : []).concat(x.souji === true ? [SOUJI] : []) };
           }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
           demo.last = d;   // 試験で送った中身を見る
-          var ry2 = d.riyuu ? '／理由: ' + (d.riyuu === 'その他' ? 'その他：' + d.sonota : d.riyuu) : '';
+          var ryx = function (o) { return o.riyuu ? (o.riyuu === 'その他' ? 'その他：' + o.sonota : o.riyuu) : ''; };
+          var hiR = (d.days || []).map(ryx), same = hiR.every(function (x) { return x === hiR[0]; });   // 版106: 日ごとの理由（全部同じなら前の形）
+          var ry2 = d.riyuu ? '／理由: ' + ryx(d) : hiR.length && same && hiR[0] ? '／理由: ' + hiR[0] : '';
+          if (!same) ds.forEach(function (x) { var o = (d.days || []).filter(function (y) { return y.date === x.date; })[0]; x.ry = o ? ryx(o) : ''; });
           return ok({ ok: true, id: 'D0001', date: ds[0].date, days: ds, shirase: 1,
                       souji: ds.filter(function (x) { return x.souji; }).length,
                       yukyu: ds.filter(function (x) { return x.yukyu; }).length,
                       label: ds.map(function (x) { return x.label; }).join('・'),
                       koma: ds.reduce(function (a, x) { return a.concat(x.koma); }, []),
-                      message: '【代講のお願い】' + ds.map(function (x) { return x.label + ' ' + (x.koma.length ? x.koma.join('・') + (x.yukyu ? '（有給）' : '') : '有給'); }).join('／') + '（見本）' + ry2 });
+                      message: '【代講のお願い】' + ds.map(function (x) { return x.label + ' ' + (x.koma.length ? x.koma.join('・') + (x.yukyu ? '（有給）' : '') : '有給') + (x.ry ? '（理由: ' + x.ry + '）' : ''); }).join('／') + '（見本）' + ry2 });
         }
         if (action === 'skyou') return ok({
           ok: true, staff: true, asof: '10:00',
@@ -402,7 +407,9 @@
       if (dup(d)) return '同じ日が2つあります';
       if (hasYukyu(d) && ykNG() === d.date) return at + '有給が残っていません';
       if (!itemN(d) && !hasYukyu(d)) return at + (canSouji() ? '授業か掃除を選んでください' : '授業を選んでください');
+      if (hiMode()) { var rh = hiTarinai(d); if (rh) return at + rh; }   // 版106: 理由は日ごと（有給の日は要らない）
     }
+    if (hiMode()) return '';
     // 有給の日だけなら理由はいらない。版79: 受け口が form.riyuu を返すときは理由を選ぶ（申し送り事項は任意）
     if (riyuuList()) { var rt = riyuuTarinai(ykAll()); if (rt) return rt; }
     else if (!$('reason').value.trim() && !ykAll()) return '理由・申し送り事項を書いてください';
@@ -432,9 +439,21 @@
     return body;
   }
   function riyuuKesu() { S.riyuu = ''; $('sonota').value = ''; $('reason').value = ''; }
+  // 版106（12/14 花輪さん「日にちごとに理由・申し送り事項は違う」→ 答え「足した日は理由だけ前の日を写す」）:
+  // 受け口が form.riyuuHi を返すときは、代講のお願いの理由と申し送り事項を日のカードの中に出し、日ごとに送る（遅刻・早退は1日なので今のまま下の欄）。
+  // 返さない受け口（版105 まで）は、今までどおり下の欄1つ＝全部の日で同じ
+  function hiMode() { return !!(S.data && (S.data.form || {}).riyuuHi) && !!riyuuList(); }
+  function hiTarinai(d) {
+    var R = riyuuList();
+    if (!d.riyuu || R.indexOf(d.riyuu) < 0) return hasYukyu(d) ? '' : '理由を選んでください';
+    if (d.riyuu === SONOTA && !d.sonota.trim()) return '「その他」の理由を書いてください';
+    return '';
+  }
   function drawRiyuu(late) {
-    var R = riyuuList(), all = !late && ykAll();
-    $('riyuuBox').hidden = !R;
+    var R = riyuuList(), all = !late && ykAll(), hi = !late && hiMode();
+    $('reason').parentNode.hidden = hi;   // 版106: 日ごとに書くときは下の欄を出さない（送るボタンだけ残る）
+    $('riyuuBox').hidden = !R || hi;
+    if (hi) return;
     $('reasonLb').textContent = R ? '申し送り事項（任意）' : '理由・申し送り事項';
     if (R) {
       if (S.riyuu && R.indexOf(S.riyuu) < 0) S.riyuu = '';
@@ -564,6 +583,25 @@
       f.appendChild(b.tegaki);
       if (!i) f.appendChild(el('div', { 'class': 'note' }, '例: 19:00 中３数学の補習'));
       card.appendChild(f);
+      // 版106: この日の理由（選ぶ）と申し送り事項（任意）。字を打つあいだは送るボタンだけ描き直す
+      if (hiMode()) {
+        var fr = el('div', { 'class': 'f' }), fo = el('div', { 'class': 'f' });
+        fr.appendChild(el('span', { 'class': 'lb', id: 'riyuuLb' + i }, '理由'));
+        b.riyuu = el('div', { 'class': 'opts', role: 'group', 'aria-labelledby': 'riyuuLb' + i }); fr.appendChild(b.riyuu);
+        b.sonota = el('input', { type: 'text', id: 'sonota' + i, maxlength: String(+(S.data.form || {}).sonotaMax || 100), autocomplete: 'off',
+                                 placeholder: '理由を書いてください', 'aria-label': '理由（その他）' });
+        b.sonota.value = day.sonota; fr.appendChild(b.sonota);
+        b.riyuuNote = el('div', { 'class': 'note' }); fr.appendChild(b.riyuuNote);
+        fo.appendChild(el('label', { 'class': 'lb', 'for': 'okuri' + i }, '申し送り事項（任意）'));
+        b.okuri = el('textarea', { id: 'okuri' + i, maxlength: String(+(S.data.form || {}).riyuuMax || 200) });
+        b.okuri.value = day.okuri; fo.appendChild(b.okuri);
+        fo.appendChild(el('div', { 'class': 'note' }, 'この日に代講する先生に伝えたいことがあれば書いてください（無くても送れます）。'));
+        ['input', 'change', 'compositionend', 'keyup', 'blur'].forEach(function (ev) {
+          b.sonota.addEventListener(ev, function () { day.sonota = b.sonota.value; drawGo(); });
+          b.okuri.addEventListener(ev, function () { day.okuri = b.okuri.value; drawGo(); });
+        });
+        card.appendChild(fr); card.appendChild(fo);
+      }
       box.appendChild(card);
       return b;
     });
@@ -610,6 +648,18 @@
         : (!day.date ? '先に日付を選ぶと、その曜日のあなたの担当が出ます。'
         : own.length ? '' : youbi(day.date) + '曜のあなたの担当は、塾の表にありません。授業は下の欄に書いてください。') +
         (sj ? '掃除を代わってほしい日は「掃除」を押してください（掃除だけでも送れます）。' : '');
+      if (b.riyuu) {   // 版106: この日の理由
+        var R = riyuuList();
+        if (day.riyuu && R.indexOf(day.riyuu) < 0) day.riyuu = '';
+        chips(b.riyuu, R, function (v) { return day.riyuu === v; }, function (v) {
+          if (S.busy) return;
+          day.riyuu = v;
+          if (v === SONOTA) setTimeout(function () { b.sonota.focus(); }, 0);
+        });
+        b.sonota.hidden = day.riyuu !== SONOTA;
+        b.riyuuNote.textContent = yu ? '有給の日は、理由を選ばなくても送れます。'
+          : day.riyuu === SONOTA ? '「その他」を選んだときは、理由を書いてください。' : '';
+      }
     });
     if ($('ykSum') && yk()) $('ykSum').textContent = '有給の残り ' + yk().nokori + '日' +
       (S.days.some(hasYukyu) ? '（このお願いで ' + S.days.filter(hasYukyu).length + '日使う）' : '');
@@ -618,7 +668,8 @@
     $('addBox').hidden = max < 2;
     $('addDay').disabled = S.busy || S.days.length >= max;
     $('addNote').textContent = S.days.length >= max ? '1回に送れるのは ' + max + ' 日までです。'
-      : '別の日もいっしょにお願いできます（1回に ' + max + ' 日まで）。理由と申し送り事項は、全部の日で同じものを送ります。';
+      : '別の日もいっしょにお願いできます（1回に ' + max + ' 日まで）。' +
+        (hiMode() ? '理由と申し送り事項は日ごとに書きます（足した日の理由は、前の日と同じものが入ります）。' : '理由と申し送り事項は、全部の日で同じものを送ります。');
 
     drawGo();
   }
@@ -649,13 +700,16 @@
     drawGo();
     if (miss) { say('ng', miss, ''); $('msg').scrollIntoView({ block: 'center' }); return; }
     if (late) return sendLate();
+    var hi = hiMode();
     var days = S.days.map(function (x) {
       var o = { date: x.date, koma: picked(x), tegaki: x.tegaki.trim() };
       if (hasSouji(x)) o.souji = true;
       if (hasYukyu(x)) o.yukyu = true;   // 12/3 有給（受け口が残とその日の担当を確かめ直す）
+      if (hi) { o.riyuu = x.riyuu || ''; o.sonota = x.riyuu === SONOTA ? x.sonota.trim() : ''; o.okuri = x.okuri.trim(); }   // 版106: 日ごと
       return o;
     });
-    var body = riyuuBody({ days: days });   // 版79: 理由（riyuu・sonota）と申し送り事項（okuri）。版78 までの受け口には reason だけ
+    // 版79: 理由（riyuu・sonota）と申し送り事項（okuri）。版78 までの受け口には reason だけ。版106: 日ごとのときは days の中だけ
+    var body = hi ? { days: days } : riyuuBody({ days: days });
     // 1日だけのときは前の形（date・koma・tegaki）も付ける＝受け口が版14 のままでも通る
     if (days.length === 1) { body.date = days[0].date; body.koma = days[0].koma; body.tegaki = days[0].tegaki; }
     S.busy = true; drawDaikou();
@@ -701,7 +755,9 @@
     }).catch(function () { S.busy = false; fail({}); drawDaikou(); });
   }
   function useData(res) {
+    var h0 = hiMode();
     S.data = res;
+    if (hiMode() !== h0) S.blk = [];   // 版106: 覚えた分と受け口の返事で日ごとの理由の有る無しが違えば、日のカードを作り直す（書いた字は S.days に残る）
     $('reason').maxLength = +(res.form || {}).riyuuMax || 200;   // 前の受け口（版25 まで）は200字で切るので、欄もそこまで
     $('sonota').maxLength = +(res.form || {}).sonotaMax || 100;   // 版79: 「その他」の理由
   }
@@ -1438,7 +1494,9 @@
   });
   $('addDay').onclick = function () {
     if (!S.data || S.busy || S.days.length >= maxDays()) return;
-    S.days.push(newDay()); S.blk = []; drawDaikou();
+    var nd = newDay(), mae = S.days[S.days.length - 1];
+    if (mae) { nd.riyuu = mae.riyuu; nd.sonota = mae.sonota; }   // 版106: 足した日の理由は前の日を写す（申し送り事項は空から）
+    S.days.push(nd); S.blk = []; drawDaikou();
     S.blk[S.blk.length - 1].date.scrollIntoView({ block: 'center' });
   };
   $('reload').onclick = function () { say('wait', '読み込んでいます…'); startKyou().catch(function () { $('reload').disabled = false; fail({}, '読み込めませんでした'); }); };
