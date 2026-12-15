@@ -21,3 +21,23 @@ a.opt{display:block;text-decoration:none;box-sizing:border-box}
 #done .back{margin-top:0}
 /* 面談申込みの行（説明のすぐ下がボタン。締切の行が無いぶんを空ける。12/5） */
 .item .say + .go{margin-top:12px}
+/* 講習の申込み（koushu.html だけ。body.ko の中だけに効かせる・12/15） */
+.ko .obi{border-radius:10px;padding:12px;margin-bottom:16px;background:var(--warn-soft);color:var(--warn-ink);font-weight:700}
+.ko .obi.end{background:var(--danger-soft);color:var(--danger-ink)}
+.ko .ko-top{margin:0 0 12px}
+.ko .opt .ko-extra{margin-left:8px;vertical-align:1px}
+.ko .ko-furi{margin:12px 0 0}
+.ko #maeCard .back{margin-top:8px}
+.ko .ko-days h2{margin-bottom:4px}
+.ko .ko-day{padding:12px 0;border-top:1px solid var(--line)}
+.ko .ko-days h2+.ko-day{border-top:0}
+.ko .ko-day:last-child{padding-bottom:0}
+.ko .ko-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ko .ko-date{font-weight:700;font-variant-numeric:tabular-nums}
+.ko .ko-subs{margin-top:8px}
+.ko .ko-subs .opt{padding:9px 10px;min-width:56px}
+.ko .ko-sum{padding:8px 0;border-top:1px solid var(--line)}
+.ko .ko-sum:first-child{border-top:0;padding-top:0}
+.ko .ko-sum:last-child{padding-bottom:0}
+.ko .ko-sum .lb{margin-bottom:0}
+.ko .ko-val{white-space:pre-line;overflow-wrap:anywhere}

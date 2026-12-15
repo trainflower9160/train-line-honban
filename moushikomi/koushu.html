@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.line-scdn.net; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://api.line.me https://liffsdk.line-scdn.net; base-uri 'none'; form-action 'none'">
+<title>講習の申込み｜学習塾TRAIN</title>
+<link rel="stylesheet" href="../mendan/style.css?v=acc15cde">
+<link rel="stylesheet" href="style.css?v=b1c63fa6">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+</head>
+<body class="ko">
+<main>
+  <h1><span id="title">講習の申込み</span><small id="label" hidden></small></h1>
+  <!-- 締切の帯（late＝締切を過ぎた・closed＝受付終了） -->
+  <div id="obi" class="obi" role="note" hidden></div>
+  <div id="msg" class="msg wait" role="status">読み込んでいます…</div>
+
+  <!-- ① だれの申込か（＋講習の名前・締切・お知らせ／前回の申込／はじめての方の欄） -->
+  <div id="vDare" hidden>
+    <section class="card" id="topCard">
+      <div class="tags"><span class="kind">講習</span></div>
+      <h2 id="kTitle">講習</h2>
+      <p class="until" id="kShime">締切を確かめています…</p>
+      <div id="docBox" hidden>
+        <span class="lb">お知らせ（時間割表・料金表）</span>
+        <div class="opts col docs" id="docs"></div>
+      </div>
+    </section>
+
+    <section class="card" id="whoCard">
+      <h2>お申込みのお子様</h2>
+      <div class="opts" id="kids"></div>
+      <div class="note" id="kidNote">塾の名簿を確かめています…</div>
+    </section>
+
+    <section class="card" id="maeCard" hidden>
+      <h2 id="maeTitle">前回の申込を直す</h2>
+      <p class="say">前回送った内容を入れてあります。直したいところだけ変えて、最後に送ってください（前回の申込は、今回の内容に置き換わります）。</p>
+      <button class="back" id="maeClear" type="button">入れた内容を空にする</button>
+    </section>
+
+    <!-- はじめての方（台帳に生徒がいない・講習のみ） -->
+    <section class="card" id="shinki1" hidden>
+      <h2>はじめての方（お子様）</h2>
+      <div class="f"><label class="lb" for="s_name">生徒氏名</label><input type="text" id="s_name" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label class="lb" for="s_kana">生徒氏名 フリガナ</label><input type="text" id="s_kana" maxlength="40" autocomplete="off"></div>
+      <div class="f"><span class="lb">性別</span><div class="opts" id="s_sex"></div></div>
+      <div class="f"><span class="lb">学年</span><div class="opts" id="s_grade"></div></div>
+      <div class="f"><label class="lb" for="s_school">在学校名</label><input type="text" id="s_school" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label class="lb" for="s_birth">生年月日（任意）</label><input type="text" id="s_birth" maxlength="20" autocomplete="off" placeholder="例 2013/5/3"></div>
+    </section>
+    <section class="card" id="shinki2" hidden>
+      <h2>保護者の方・ご連絡先</h2>
+      <div class="f"><label class="lb" for="s_hogo">保護者氏名</label><input type="text" id="s_hogo" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label class="lb" for="s_hkana">保護者氏名 フリガナ</label><input type="text" id="s_hkana" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label class="lb" for="s_zoku">続柄（保護者・任意）</label><input type="text" id="s_zoku" maxlength="10" autocomplete="off" placeholder="例 母"></div>
+      <div class="f"><label class="lb" for="s_zip">郵便番号（〒）</label><input type="text" id="s_zip" maxlength="10" inputmode="numeric" autocomplete="off" placeholder="例 191-0011"></div>
+      <div class="f"><label class="lb" for="s_addr">住所</label><input type="text" id="s_addr" maxlength="100" autocomplete="off"></div>
+      <div class="f"><label class="lb" for="s_tel">電話番号</label><input type="text" id="s_tel" maxlength="20" inputmode="tel" autocomplete="off"></div>
+      <div class="f"><label class="lb" for="s_mail">E-mail</label><input type="text" id="s_mail" maxlength="100" inputmode="email" autocomplete="off"></div>
+    </section>
+
+    <button class="go" id="toKamoku" type="button" disabled>準備しています…</button>
+  </div>
+
+  <!-- ③ 集団授業の科目・⑤ テスト・④ 個別授業 -->
+  <div id="vKamoku" hidden>
+    <section class="card">
+      <h2>集団授業の科目</h2>
+      <p class="note ko-top" id="kamokuNote">テストだけ受ける方は、科目を選ばずに下のテストだけお答えください。</p>
+      <div class="opts col" id="subjects"></div>
+    </section>
+    <section class="card">
+      <h2>テスト</h2>
+      <div class="opts col" id="tests"></div>
+      <div class="f ko-furi" id="furikaeF" hidden>
+        <label class="lb" for="furikae">振替希望日</label>
+        <input type="text" id="furikae" maxlength="40" autocomplete="off" placeholder="例 1/9（土）の午後">
+      </div>
+    </section>
+    <section class="card">
+      <h2>個別授業（ご希望の方のみ）</h2>
+      <div class="f"><label class="lb" for="k_kyouka">希望の教科</label><input type="text" id="k_kyouka" maxlength="40" autocomplete="off" placeholder="例 数学"></div>
+      <div class="f"><label class="lb" for="k_koma">希望の受講コマ数</label><input type="text" id="k_koma" maxlength="10" inputmode="numeric" autocomplete="off" placeholder="例 4"></div>
+      <div class="f"><label class="lb" for="k_hi">来られない日・希望の時間帯</label><textarea id="k_hi" maxlength="300"></textarea></div>
+    </section>
+    <button class="go" id="toKesseki" type="button" disabled>テストをお選びください</button>
+    <button class="back" id="back1" type="button">お子様の選択へ戻る</button>
+  </div>
+
+  <!-- ⑥ 欠席・⑦ その他 -->
+  <div id="vKesseki" hidden>
+    <section class="card">
+      <h2>欠席する日</h2>
+      <p class="say" id="kessekiSetsu"></p>
+      <p class="note" id="kessekiNote"></p>
+    </section>
+    <div id="days"></div>
+    <section class="card">
+      <h2>その他連絡事項</h2>
+      <textarea id="memo" maxlength="500" aria-label="その他連絡事項"></textarea>
+    </section>
+    <button class="go" id="toKakunin" type="button">内容を確かめる</button>
+    <button class="back" id="back2" type="button">科目の選択へ戻る</button>
+  </div>
+
+  <!-- ⑧ 確かめる -->
+  <div id="vKakunin" hidden>
+    <section class="card">
+      <h2>お申込みの内容</h2>
+      <div id="sum"></div>
+    </section>
+    <section class="card" id="sumShinkiCard" hidden>
+      <h2>はじめての方のご連絡先</h2>
+      <div id="sumShinki"></div>
+    </section>
+    <button class="go" id="send" type="button">この内容で申し込む</button>
+    <button class="back" id="back3" type="button">欠席の選択へ戻る</button>
+  </div>
+
+  <!-- 送ったあと -->
+  <div id="vDone" hidden>
+    <section class="card">
+      <div class="f" id="againF" hidden>
+        <button class="go" id="again" type="button">ほかのお子様も申し込む</button>
+      </div>
+      <button class="back" id="back4" type="button">申込みの内容を見直す</button>
+    </section>
+  </div>
+</main>
+
+<script src="../config.js?v=e4d980a0"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="koushu.js?v=75e75804"></script>
+</body>
+</html>

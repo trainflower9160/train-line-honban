@@ -32,6 +32,7 @@
     { key: '都立自校作成対策もぎ', label: '都立自校作成対策もぎ' }
   ];
   var MOSHI = 'jimae:moshi';       // タブ「申込み」の「行き先」。この画面の中の模試フォームへ
+  var KOUSHU_DEST = 'jimae:koushu'; // 12/15 タブ「申込み」の「行き先」。講習の申込みの画面（同じフォルダの koushu.html）へ
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -166,24 +167,26 @@
     if (it.target) tags.appendChild(el('span', { 'class': 'kind' }, '対象 ' + it.target));
     c.appendChild(el('h2', null, it.title));
     if (it.note) c.appendChild(el('p', { 'class': 'say' }, it.note));
-    var jimae = it.dest === MOSHI, url = /^https:\/\//.test(it.dest || '') ? it.dest : '', to = ymd(it.to);
+    var jimae = it.dest === MOSHI, kou = it.dest === KOUSHU_DEST, url = /^https:\/\//.test(it.dest || '') ? it.dest : '', to = ymd(it.to);
     var until = jimae ? chikai() : to ? '締切 ' + day(to) : '';
     if (until) c.appendChild(el('p', { 'class': 'until' }, until));
     // お知らせ（docs＝[{ t 名前, u URL }]。タブ「申込み」の I列）。あれば「① お知らせを読む → ② 申込む」の順に並べる
     var docs = (it.docs || []).filter(function (x) { return x && /^https:\/\//.test(x.u || ''); });
     if (docs.length) {
-      c.appendChild(el('div', { 'class': 'lb step' }, (jimae || url ? '① ' : '') + 'お知らせを読む'));
+      c.appendChild(el('div', { 'class': 'lb step' }, (jimae || kou || url ? '① ' : '') + 'お知らせを読む'));
       var box = c.appendChild(el('div', { 'class': 'opts col docs' }));
       docs.forEach(function (x) {
         var a = box.appendChild(el('a', { 'class': 'opt', href: x.u, target: '_blank', rel: 'noopener noreferrer' }, x.t || 'お知らせ'));
         a.appendChild(el('small', { 'class': 'side' }, /\.pdf($|[?#])/i.test(x.u) ? 'PDF' : '開く'));
         a.onclick = function (e) { soto(e, x.u); };
       });
-      if (jimae || url) c.appendChild(el('div', { 'class': 'lb step' }, '② 申込む'));
+      if (jimae || kou || url) c.appendChild(el('div', { 'class': 'lb step' }, '② 申込む'));
     }
     if (jimae) {
       var b = c.appendChild(el('button', { type: 'button', 'class': 'go' }, '申込みへ進む'));
       b.onclick = function () { go('#moshi'); };
+    } else if (kou) {   // 12/15 講習の申込みの画面（同じ LIFF の中のページ。DEMO のときは見本を開く）
+      c.appendChild(el('a', { 'class': 'go', href: 'koushu.html' + (DEMO ? '?demo=1' : '') }, '申込みへ進む'));
     } else if (url) {   // 外のページ（Google フォーム・協会のページ）。行き先は https だけ
       var form = /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(url);
       var a = c.appendChild(el('a', { 'class': 'go', href: url, target: '_blank', rel: 'noopener noreferrer' },
