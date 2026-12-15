@@ -669,7 +669,7 @@
     $('addDay').disabled = S.busy || S.days.length >= max;
     $('addNote').textContent = S.days.length >= max ? '1回に送れるのは ' + max + ' 日までです。'
       : '別の日もいっしょにお願いできます（1回に ' + max + ' 日まで）。' +
-        (hiMode() ? '理由と申し送り事項は日ごとに書きます（足した日の理由は、前の日と同じものが入ります）。' : '理由と申し送り事項は、全部の日で同じものを送ります。');
+        (hiMode() ? '理由と申し送り事項は日ごとに書きます。' : '理由と申し送り事項は、全部の日で同じものを送ります。');
 
     drawGo();
   }
@@ -1494,9 +1494,7 @@
   });
   $('addDay').onclick = function () {
     if (!S.data || S.busy || S.days.length >= maxDays()) return;
-    var nd = newDay(), mae = S.days[S.days.length - 1];
-    if (mae) { nd.riyuu = mae.riyuu; nd.sonota = mae.sonota; }   // 版106: 足した日の理由は前の日を写す（申し送り事項は空から）
-    S.days.push(nd); S.blk = []; drawDaikou();
+    S.days.push(newDay()); S.blk = []; drawDaikou();   // 版107（12/15 花輪さん「足した日の理由が前の日と同じものが入る→カット」）: 足した日は理由も申し送り事項も空から
     S.blk[S.blk.length - 1].date.scrollIntoView({ block: 'center' });
   };
   $('reload').onclick = function () { say('wait', '読み込んでいます…'); startKyou().catch(function () { $('reload').disabled = false; fail({}, '読み込めませんでした'); }); };
